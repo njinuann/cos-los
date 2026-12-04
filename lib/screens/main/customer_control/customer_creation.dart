@@ -238,7 +238,13 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return 
+    InkWell(
+      onTap: () => {
+        Navigator.of(context).pushNamedAndRemoveUntil("/home", (route) => false)
+      },
+
+      child: Container(
       width: 40,
       height: 40,
       alignment: Alignment.center,
@@ -252,7 +258,9 @@ class _Avatar extends StatelessWidget {
         style: const TextStyle(
             color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
       ),
+    ),
     );
+    
   }
 }
 
