@@ -166,7 +166,7 @@ class MyApp extends StatelessWidget {
             '/login': (context) => const LoginScreen(),
             '/change/password': (context) => const ChangePasswordScreen(),
             '/customer': (context) => const CustomerScreen(),
-            '/customer_ai': (context) => const FortuneApp()
+            
           });
   }
 }

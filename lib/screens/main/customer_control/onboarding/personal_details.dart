@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:nawiriapp/helpers/build_input_decoration.dart';
 
 class PersonalDetailsUI extends StatefulWidget {
   const PersonalDetailsUI({super.key});
@@ -38,7 +41,7 @@ class _PersonalDetailsState extends State<PersonalDetailsUI> {
          
          _label('Select Title', required: true),
         CustomDropdown(
-                    hintText: 'Select search by',
+                    hintText: 'Select Customer Title',
                     items: titles,
                     //controller: _searchCtrl,
                     decoration: CustomDropdownDecoration(
@@ -65,7 +68,7 @@ class _PersonalDetailsState extends State<PersonalDetailsUI> {
           ),//Titles
           const SizedBox(height: 20),
           _label('Customer Category', required: true),
-        CustomDropdown(
+          CustomDropdown(
                     hintText: 'Select Customer Category',
                     items: titles,
                     //controller: _searchCtrl,
@@ -90,7 +93,157 @@ class _PersonalDetailsState extends State<PersonalDetailsUI> {
                         
                       });
                     },
-          )
+          ), //Category Code
+
+          const SizedBox(height: 20),
+          _label('Customer Type Id', required: true),
+          CustomDropdown(
+                    hintText: 'Select Customer Type Id',
+                    items: titles,
+                    //controller: _searchCtrl,
+                    decoration: CustomDropdownDecoration(
+                      closedBorder: Border.all(
+                        color: const Color.fromRGBO(0, 0, 235, 0.11),
+                        width: 1.0,
+                      ),
+                      closedBorderRadius: BorderRadius.circular(8.0),
+                      headerStyle: const TextStyle(
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                    /*validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return "Please select search by type";
+                      }
+                      return null;
+                    },*/
+                    onChanged: (value) {
+                      setState(() {
+                        
+                      });
+                    },
+          ),//Customer Type Id 
+
+          const SizedBox(height: 20),
+          _label('Marital Status', required: true),
+          CustomDropdown(
+                    hintText: 'Select Marital Status',
+                    items: titles,
+                    //controller: _searchCtrl,
+                    decoration: CustomDropdownDecoration(
+                      closedBorder: Border.all(
+                        color: const Color.fromRGBO(0, 0, 235, 0.11),
+                        width: 1.0,
+                      ),
+                      closedBorderRadius: BorderRadius.circular(8.0),
+                      headerStyle: const TextStyle(
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                    /*validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return "Please select search by type";
+                      }
+                      return null;
+                    },*/
+                    onChanged: (value) {
+                      setState(() {
+                        
+                      });
+                    },
+          ), //Marital status
+
+          const SizedBox(height: 20),
+          _label('Customer Gender', required: true),
+          CustomDropdown(
+                    hintText: 'Select Customer Gender',
+                    items: titles,
+                    //controller: _searchCtrl,
+                    decoration: CustomDropdownDecoration(
+                      closedBorder: Border.all(
+                        color: const Color.fromRGBO(0, 0, 235, 0.11),
+                        width: 1.0,
+                      ),
+                      closedBorderRadius: BorderRadius.circular(8.0),
+                      headerStyle: const TextStyle(
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                    /*validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return "Please select search by type";
+                      }
+                      return null;
+                    },*/
+                    onChanged: (value) {
+                      setState(() {
+                        
+                      });
+                    },
+          ), //Customer Gender
+          const SizedBox(height: 20),
+          _label('First Name', required: true),
+          ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340),
+          child: FormBuilderTextField(
+                    cursorColor: Colors.black,
+                    name: 'FIRST NAME',
+                    keyboardType: TextInputType.number,
+                    decoration: buildInputDecoration(
+                      context,
+                      inputLabel: "",
+                      inputHint: '',
+                      backgroundColor: const Color.fromRGBO(253, 253, 255, 1),
+                      borderColor: const Color.fromRGBO(0, 0, 235, 0.11),
+                    ),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(
+                          errorText: "Please provide a value"),
+                    ]),
+                    //onChanged: _onSearchChanged ,
+                  )),
+          const SizedBox(height: 20),
+          _label('Middle Name', required: false),
+          ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340),
+          child: FormBuilderTextField(
+                    cursorColor: Colors.black,
+                    name: 'MIDDLE NAME',
+                    keyboardType: TextInputType.number,
+                    decoration: buildInputDecoration(
+                      context,
+                      inputLabel: "",
+                      inputHint: '',
+                      backgroundColor: const Color.fromRGBO(253, 253, 255, 1),
+                      borderColor: const Color.fromRGBO(0, 0, 235, 0.11),
+                    ),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(
+                          errorText: "Please provide a value"),
+                    ]),
+                    //onChanged: _onSearchChanged ,
+          )),
+
+          const SizedBox(height: 20),
+          _label('Surname', required: true),
+          ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340),child: FormBuilderTextField(
+                    cursorColor: Colors.black,
+                    name: 'SURNAME',
+                    keyboardType: TextInputType.number,
+                    decoration: buildInputDecoration(
+                      context,
+                      inputLabel: "",
+                      inputHint: '',
+                      backgroundColor: const Color.fromRGBO(253, 253, 255, 1),
+                      borderColor: const Color.fromRGBO(0, 0, 235, 0.11),
+                    ),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(
+                          errorText: "Please provide a value"),
+                    ]),
+                    //onChanged: _onSearchChanged ,
+          )),
       ],
     );
 

@@ -375,7 +375,7 @@ class _CustomerForm extends State<CustomerForm>{
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StepDots(current: currentForm, total: totalForms),
-          Text('STEP ${currentForm} OF ${totalForms} — ${customerScreens[currentForm]}',
+          Text('STEP ${currentForm+1} OF ${totalForms+1} — ${customerScreens[currentForm]}',
               style: TextStyle(
                   color: Colors.white.withOpacity(.8),
                   fontSize: 11,
