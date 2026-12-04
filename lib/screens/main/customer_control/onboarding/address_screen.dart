@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
-import 'misc_views.dart';
-
-class AddressScreen extends StatefulWidget {
-  const AddressScreen({super.key});
+class AddressScreenUI extends StatefulWidget {
+  const AddressScreenUI({super.key});
 
   @override
-  State<AddressScreen> createState() => _AddressScreenState();
+  State<AddressScreenUI> createState() => _AddressScreenState();
 }
 
-class _AddressScreenState extends State<AddressScreen> {
+class _AddressScreenState extends State<AddressScreenUI> {
   final _formKey = GlobalKey<FormState>();
 
   String? _country, _county, _town, _ward, _branch;
@@ -59,141 +57,10 @@ class _AddressScreenState extends State<AddressScreen> {
       );
     }
   }
-
-  // ───────────── build ─────────────
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: _buildAppBar(),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.navy.withOpacity(.06),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildStepHeader(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                      child: Form(key: _formKey, child: _buildFields()),
-                    ),
-                    _buildFooter(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: AppColors.navy,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      titleSpacing: 16,
-      title: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.blue,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.savings_outlined,
-                color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: 10),
-          const Text('fortune',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
-        ],
-      ),
-      actions: [
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 14),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white38),
-          ),
-          child: const Text('Ref: FNS-813872',
-              style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-        ),
-        const SizedBox(width: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: OutlinedButton(
-            onPressed: () {},
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white38),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-            child: const Text('Home / Start over',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          ),
-        ),
-        const SizedBox(width: 12),
-      ],
-    );
-  }
-
-  Widget _buildStepHeader() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.blue, Color(0xFF2E8BFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('STEP 4 OF 11 — WHERE YOU LIVE',
-              style: TextStyle(
-                  color: Colors.white.withOpacity(.8),
-                  fontSize: 11,
-                  letterSpacing: .8,
-                  fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          const Text('Address',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 14),
-          //const _StepDots(current: 4, total: 11),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFields() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      //crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: const [
@@ -339,6 +206,9 @@ class _AddressScreenState extends State<AddressScreen> {
         const SizedBox(height: 24),
       ],
     );
+
+  
+    
   }
 
   Widget _buildFooter() {

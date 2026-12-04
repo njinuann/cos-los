@@ -1,18 +1,32 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
 
-
-class StepDots extends StatelessWidget {
+class StepDots extends StatefulWidget{
   int current; // 1-based
   int total;
   StepDots({required this.current, required this.total});
-  
+  @override
+  State<StatefulWidget> createState() {
+    return _StepDotsState(current: current, total: total);
+  }
+
+}
+class _StepDotsState extends State<StepDots> {
+  int current; // 1-based
+  int total;
+  _StepDotsState({required this.current, required this.total});
+
+  @override
+    void setState(VoidCallback fn) {
+      // TODO: implement setState
+
+    }
   @override
   Widget build(BuildContext context) {
     const size = 20.0;
     final children = <Widget>[];
 
-    for (var i = 1; i <= total; i++) {
+    for (var i = 0; i <= total; i++) {
       final done = i < current;
       final active = i == current;
       final form_index = i;
@@ -20,8 +34,10 @@ class StepDots extends StatelessWidget {
         InkWell(
           onTap: () => {
             print("ACTIVE FORM: ${form_index} -> ${active}"),
-            current = i
-            
+            /*
+            setState(()=>{
+              current = i
+            })*/
           },
           child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),

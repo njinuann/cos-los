@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
-
-void main() => runApp(const FortuneApp());
+import 'package:nawiriapp/screens/main/customer_control/onboarding/data.dart';
+import 'onboarding/misc_views.dart';
+//void main() => runApp(const FortuneApp());
 
 // ───────────────────────── Theme ─────────────────────────
-class AppColors {
-  static const navy = Color(0xFF14286B); // header / primary button
-  static const blue = Color(0xFF1E6FD9); // accent / step header
-  static const blueLight = Color(0xFFEAF2FF);
-  static const border = Color(0xFFD5DCE8);
-  static const bg = Color(0xFFF6F8FC);
-  static const textMuted = Color(0xFF6B7A90);
-  static const required = Color(0xFFE53935);
-}
+
 
 class FortuneApp extends StatelessWidget {
   const FortuneApp({super.key});
@@ -60,6 +53,7 @@ class FortuneApp extends StatelessWidget {
   }
 }
 
+/*
 // ───────────────────────── Sample data ─────────────────────────
 // Country -> County -> Town -> Wards
 const Map<String, Map<String, Map<String, List<String>>>> kLocations = {
@@ -92,7 +86,7 @@ const List<String> kBranches = [
   'Thika Branch',
   'Entebbe Branch',
 ];
-
+*/
 // ───────────────────────── Screen ─────────────────────────
 class AddressScreen extends StatefulWidget {
   const AddressScreen({super.key});

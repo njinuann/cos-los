@@ -17,6 +17,8 @@ import 'package:nawiriapp/features/workflow/process/models/applications_summary.
 import 'package:nawiriapp/features/workflow/process/presentation/applications_list_screen.dart';
 import 'package:nawiriapp/features/workflow/process/provider/wf_provider.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation_ai.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/data.dart';
 import 'package:provider/provider.dart';
 import '../../../core/themes/app_theme.dart';
 import '../../../core/utils/utils.dart';
@@ -249,14 +251,14 @@ class CustomerForm extends StatefulWidget{
 class _CustomerForm extends State<CustomerForm>{
   final _formKey = GlobalKey<FormState>();
 
-  late int currentForm = 1;
+  late int currentForm = 0;
 
 
   @override
   Widget build(BuildContext context) {
     return  SafeArea(
-        child: Column(
-          children: [ConstrainedBox(
+        child: 
+            ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
@@ -274,27 +276,30 @@ class _CustomerForm extends State<CustomerForm>{
                   ],
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Column(
+                child: 
+                Center( child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildStepHeader(currentForm),
-                    
-                    /*Padding(
+                    Padding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                      child: Form(key: _formKey, child: _buildFields()),
-                    ),
-                    _buildFooter(),*/
+                      child: Form(key: _formKey, child: AddressScreenUI()),
+                    )
+                    
                   ],
                 ),
+              )
               ),
             ),
-          )],
-        ),
+          ),
+       
       );
   }
 
   
   Widget _buildStepHeader(int currentForm) {
+    const int totalForms = 9;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
       decoration: const BoxDecoration(
@@ -307,20 +312,21 @@ class _CustomerForm extends State<CustomerForm>{
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('STEP 4 OF 11 — WHERE YOU LIVE',
+          Text('STEP ${currentForm} OF ${totalForms} — ${customerScreens[currentForm]}',
               style: TextStyle(
                   color: Colors.white.withOpacity(.8),
                   fontSize: 11,
                   letterSpacing: .8,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          const Text('Address',
+          Text(customerScreens[currentForm],
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 14),
-          StepDots(current: currentForm, total: 11),
+          StepDots(current: currentForm, total: totalForms),
+
         ],
       ),
     );
@@ -330,14 +336,14 @@ class _CustomerForm extends State<CustomerForm>{
 }
 
 
-class AddressScreen extends StatefulWidget {
-  const AddressScreen({super.key});
+class AddressScreenx extends StatefulWidget {
+  const AddressScreenx({super.key});
 
   @override
-  State<AddressScreen> createState() => _AddressScreenState();
+  State<AddressScreenx> createState() => _AddressScreenState();
 }
 
-class _AddressScreenState extends State<AddressScreen> {
+class _AddressScreenState extends State<AddressScreenx> {
   final _formKey = GlobalKey<FormState>();
 
   String? _country, _county, _town, _ward, _branch;

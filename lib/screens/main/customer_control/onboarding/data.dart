@@ -10,6 +10,18 @@ class AppColors {
   static const required = Color(0xFFE53935);
 }
 
+const customerScreens = [
+  "Personal Details",
+  "Address Details",
+  "Contact Information"
+  "Identification Infomation",
+  "Banking Relationship Information",
+  "Customer Images",
+  "Next Of Kin Details",
+  "Collateral Information",
+  "AML Information",
+  "Additional Information"
+];
 const Map<String, Map<String, Map<String, List<String>>>> kLocations = {
   'Uganda': {
     'Kampala': {
