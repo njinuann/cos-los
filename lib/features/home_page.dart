@@ -223,8 +223,16 @@ class _HomePageState extends State<HomePage> {
                           onTap: () => Navigator.of(context)
                           .pushNamedAndRemoveUntil("/customer", (route) => false),
                         ),
+                         _ServiceItem(
+                          icon: Icons.calculate_outlined,
+                          title: "Create AI Customer",
+                          onTap: () => Navigator.of(context)
+                          .pushNamedAndRemoveUntil("/customer_ai", (route) => false),
+                        )
                       ],
                     ),
+              
+                
                     _Section(
                       title: "Loan Services",
                       accent: AppTheme.primaryColor,
