@@ -19,6 +19,7 @@ import 'package:nawiriapp/features/workflow/process/provider/wf_provider.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation_ai.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/data.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
 import 'package:provider/provider.dart';
 import '../../../core/themes/app_theme.dart';
 import '../../../core/utils/utils.dart';
@@ -251,8 +252,8 @@ class CustomerForm extends StatefulWidget{
 class _CustomerForm extends State<CustomerForm>{
   final _formKey = GlobalKey<FormState>();
 
-  late int currentForm = 0;
-
+  int currentForm = 0;
+  int totalForms = 9;
 
   @override
   Widget build(BuildContext context) {
@@ -260,8 +261,8 @@ class _CustomerForm extends State<CustomerForm>{
         child: 
             ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+            child: Column( children: [_buildStepHeader(currentForm,totalForms),SingleChildScrollView(
+              padding: const EdgeInsets.all(10),
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -280,28 +281,89 @@ class _CustomerForm extends State<CustomerForm>{
                 Center( child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildStepHeader(currentForm),
+                    //_buildStepHeader(currentForm,totalForms),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                      child: Form(key: _formKey, child: AddressScreenUI()),
-                    )
+                      child: Form(key: _formKey, child: getScreen(currentForm)),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        OutlinedButton(
+                          onPressed: ()=>{
+                                setState(() {
+                                  currentForm = currentForm==0?currentForm:currentForm-1;
+                                print("Current Form: ${currentForm}");
+                            })
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.navy,
+                            side: const BorderSide(color: AppColors.border),
+                            backgroundColor: Colors.white,
+                            padding:
+                            const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: const Text('← Back',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(width: 12),
+                        FilledButton(
+                          onPressed: ()=>{
+                            setState(() {
+                              currentForm = currentForm>=totalForms?currentForm:currentForm+1;
+                              print("Current Form: ${currentForm}");
+                            })
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.navy,
+                            padding:
+                            const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: const Text('Continue →',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ),
                     
                   ],
                 ),
               )
               ),
+            )],
             ),
           ),
        
       );
   }
 
-  
-  Widget _buildStepHeader(int currentForm) {
-    const int totalForms = 9;
+  Widget getScreen(int screenIndex){
+    print("[MAGIK]Getting screen ${screenIndex}");
+    switch (screenIndex){
+      case 0:
+        return PersonalDetailsUI();
+      break;
 
+      case 1:
+        return AddressScreenUI();
+      break;
+
+      default:
+        PersonalDetailsUI();
+      break;
+    }
+
+    return PersonalDetailsUI();
+  }
+  Widget _buildStepHeader(int currentForm, totalForms) {
+
+    print("Customer Form At: ${currentForm}");
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+      //padding: const EdgeInsets.only(0.0),
+      padding: const EdgeInsets.fromLTRB(24, 5, 24, 0),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.navy, Color.fromARGB(255, 11, 64, 129)],
@@ -312,20 +374,21 @@ class _CustomerForm extends State<CustomerForm>{
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          StepDots(current: currentForm, total: totalForms),
           Text('STEP ${currentForm} OF ${totalForms} — ${customerScreens[currentForm]}',
               style: TextStyle(
                   color: Colors.white.withOpacity(.8),
                   fontSize: 11,
                   letterSpacing: .8,
                   fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Text(customerScreens[currentForm],
+          //const SizedBox(height: 6),
+          /*Text(customerScreens[currentForm],
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 24,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 14),
-          StepDots(current: currentForm, total: totalForms),
+                  fontWeight: FontWeight.w800)),*/
+          //const SizedBox(height: 14),
+
 
         ],
       ),

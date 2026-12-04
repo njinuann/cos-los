@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 
 class StepDots extends StatefulWidget{
-  int current; // 1-based
-  int total;
-  StepDots({required this.current, required this.total});
+  final int current; // 1-based
+  final int total;
+  const StepDots({required this.current, required this.total});
+  
   @override
   State<StatefulWidget> createState() {
-    return _StepDotsState(current: current, total: total);
+    print("StepDot At: ${current}");
+    return _StepDotsState();
   }
 
 }
 class _StepDotsState extends State<StepDots> {
-  int current; // 1-based
+  /*int current; // 1-based
   int total;
-  _StepDotsState({required this.current, required this.total});
+  _StepDotsState({required this.current, required this.total});*/
 
   @override
     void setState(VoidCallback fn) {
@@ -25,10 +27,11 @@ class _StepDotsState extends State<StepDots> {
   Widget build(BuildContext context) {
     const size = 20.0;
     final children = <Widget>[];
-
-    for (var i = 0; i <= total; i++) {
-      final done = i < current;
-      final active = i == current;
+    print("Current AT: ${widget.current}");
+    for (var i = 0; i <= widget.total; i++) {
+      final done = i < widget.current;
+      final active = i == widget.current;
+      print("Current State: ${i} - ${active}");
       final form_index = i;
       children.add(
         InkWell(
@@ -79,13 +82,13 @@ class _StepDotsState extends State<StepDots> {
         ,
       );
 
-      if (i < total) {
+      if (i < widget.total) {
         children.add(
           Expanded(
             child: Container(
               height: 2,
               margin: const EdgeInsets.symmetric(horizontal: 2),
-              color: i < current ? Colors.white : Colors.white30,
+              color: i < widget.current ? Colors.white : Colors.white30,
             ),
           ),
         );

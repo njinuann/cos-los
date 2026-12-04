@@ -90,19 +90,20 @@ class _AddressScreenState extends State<AddressScreenUI> {
             }),
           ),
           _dropdown(
-            label: 'County / Region',
+            label: 'Town / City',
             required: true,
-            helper: 'County is filtered by the selected country',
-            value: _county,
-            items: _counties,
-            hint: 'Select county',
+            helper: 'Town / city is filtered by the selected county',
+            value: _town,
+            items: _towns,
+            hint: 'Select town / city',
             onChanged: (v) => setState(() {
-              _county = v;
-              _town = _ward = null;
+              _town = v;
+              _ward = null;
               _saved = false;
             }),
-          ),
+          )
         ),
+        /*
         _twoCol(
           _dropdown(
             label: 'Town / City',
@@ -131,8 +132,8 @@ class _AddressScreenState extends State<AddressScreenUI> {
             }),
           ),
         ),
-
-        _label('Postal code', optional: true),
+        */
+        _label('Address Line 1', required: true),
         const SizedBox(height: 8),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 340),
@@ -144,6 +145,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
           ),
         ),
         const SizedBox(height: 10),
+        /*
         Text.rich(
           TextSpan(
             style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
@@ -156,22 +158,23 @@ class _AddressScreenState extends State<AddressScreenUI> {
               ),
             ],
           ),
-        ),
+        ),*/
         const SizedBox(height: 22),
 
-        _label('Postal address', required: true),
-        _helper('As used in official correspondence'),
+        _label('Address Line 2', required: false),
+        //_helper('As used in official correspondence'),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: _postalAddress,
-          onChanged: (_) => _markDirty(),
-          decoration:
-              const InputDecoration(hintText: 'e.g. P.O. Box 12345-00100 Nairobi'),
-          validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Postal address is required' : null,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340),
+          child: TextFormField(
+            controller: _postalCode,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => _markDirty(),
+            decoration: const InputDecoration(hintText: 'e.g. 00100'),
+          ),
         ),
         const SizedBox(height: 18),
-
+        /*
         _label('Physical / residential address', required: true),
         const SizedBox(height: 8),
         TextFormField(
@@ -185,7 +188,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
               : null,
         ),
         const SizedBox(height: 18),
-
+        
         _label('Nearest Fortune SACCO branch', required: true),
         _helper('Select the branch most convenient to you'),
         const SizedBox(height: 8),
@@ -203,6 +206,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
           }),
           validator: (v) => v == null ? 'Please select a branch' : null,
         ),
+        */
         const SizedBox(height: 24),
       ],
     );
@@ -255,38 +259,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
               ),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OutlinedButton(
-                onPressed: () => Navigator.maybePop(context),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.navy,
-                  side: const BorderSide(color: AppColors.border),
-                  backgroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: const Text('← Back',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: 12),
-              FilledButton(
-                onPressed: _continue,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.navy,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: const Text('Continue →',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ],
-          ),
+          
         ],
       ),
     );
