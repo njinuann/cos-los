@@ -257,13 +257,19 @@ class _CustomerForm extends State<CustomerForm>{
 
   @override
   Widget build(BuildContext context) {
-    return  SafeArea(
-        child: 
-            ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column( children: [_buildStepHeader(currentForm,totalForms),SingleChildScrollView(
+    return  /*SafeArea(
+        child: */
+            /*ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760, maxHeight: 800),
+            child: */
+            SingleChildScrollView(
               padding: const EdgeInsets.all(10),
-              child: Container(
+              child: 
+            Column( 
+            children: 
+            [
+              _buildStepHeader(currentForm,totalForms),
+              Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -282,12 +288,15 @@ class _CustomerForm extends State<CustomerForm>{
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     //_buildStepHeader(currentForm,totalForms),
+                    
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
                       child: Form(key: _formKey, child: getScreen(currentForm)),
                     ),
+                    
                     Row(
                       mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         OutlinedButton(
                           onPressed: ()=>{
@@ -328,16 +337,20 @@ class _CustomerForm extends State<CustomerForm>{
                         ),
                       ],
                     ),
-                    
                   ],
                 ),
-              )
               ),
-            )],
-            ),
-          ),
+              
+              ),
+              
+            //),
+            
+            ],
+            )
+            );//,
+         // );
        
-      );
+    //  );
   }
 
   Widget getScreen(int screenIndex){

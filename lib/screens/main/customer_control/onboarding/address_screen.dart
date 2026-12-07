@@ -1,4 +1,6 @@
+import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
 import 'data.dart';
 class AddressScreenUI extends StatefulWidget {
   const AddressScreenUI({super.key});
@@ -57,6 +59,44 @@ class _AddressScreenState extends State<AddressScreenUI> {
       );
     }
   }
+
+  Widget _lookupDropdown(
+    String label,
+    String hint,
+    List<LookupItem> items,
+    LookupItem? selected,
+    void Function(LookupItem?) assign, {
+    bool required = true,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _label(label, required: required),
+          const SizedBox(height: 8),
+          CustomDropdown<LookupItem>(
+            hintText: items.isEmpty ? 'No options available' : hint,
+            items: items,
+            initialItem: selected,
+            enabled: items.isNotEmpty,
+            validateOnChange: true,
+            validator: (v) => (required && v == null) ? 'Required' : null,
+            decoration: CustomDropdownDecoration(
+              closedBorder: Border.all(
+                color: const Color.fromRGBO(0, 0, 235, 0.11),
+                width: 1.0,
+              ),
+              closedBorderRadius: BorderRadius.circular(8.0),
+              headerStyle: const TextStyle(fontWeight: FontWeight.normal),
+            ),
+            onChanged: (v) => assign(v), // no setState needed
+          ),
+        ],
+      ),
+    );
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -75,18 +115,34 @@ class _AddressScreenState extends State<AddressScreenUI> {
           ],
         ),
         const Divider(height: 24, color: AppColors.blueLight, thickness: 1.5),
-
+        CustomDropdown<LookupItem>(
+            hintText: items.isEmpty ? 'No options available' : hint,
+            items: items,
+            initialItem: selected,
+            enabled: items.isNotEmpty,
+            validateOnChange: true,
+            validator: (v) => (required && v == null) ? 'Required' : null,
+            decoration: CustomDropdownDecoration(
+              closedBorder: Border.all(
+                color: const Color.fromRGBO(0, 0, 235, 0.11),
+                width: 1.0,
+              ),
+              closedBorderRadius: BorderRadius.circular(8.0),
+              headerStyle: const TextStyle(fontWeight: FontWeight.normal),
+            ),
+            onChanged: (v) => assign(v), // no setState needed
+          ),
         _twoCol(
           _dropdown(
             label: 'Country of residence',
             required: true,
             value: _country,
-            items: kLocations.keys.toList(),
+            items: ["Uganda","Kenya"],//kLocations.keys.toList(),
             hint: 'Select country',
             onChanged: (v) => setState(() {
-              _country = v;
+             /* _country = v;
               _county = _town = _ward = null;
-              _saved = false;
+              _saved = false;*/
             }),
           ),
           _dropdown(
