@@ -166,8 +166,6 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
               l.customerTypes, _customerType, (v) => _customerType = v),
           _lookupDropdown('Marketting Campaign', 'Select Marketting Campaign',
               l.maritalStatuses, _marital, (v) => _marital = v),
-          _lookupDropdown('Customer Gender', 'Select Customer Gender',
-              l.genders, _gender, (v) => _gender = v),
 
         ],
       ),

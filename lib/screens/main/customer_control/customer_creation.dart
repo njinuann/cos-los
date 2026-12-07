@@ -17,10 +17,16 @@ import 'package:nawiriapp/features/workflow/process/models/applications_summary.
 import 'package:nawiriapp/features/workflow/process/presentation/applications_list_screen.dart';
 import 'package:nawiriapp/features/workflow/process/provider/wf_provider.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation_ai.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/addon_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/aml_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/banking_relationship_information.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/collateralinfo_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/contact_info_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/customer_image_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/data.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/identification_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/nextofkin_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
 import 'package:provider/provider.dart';
 import '../../../core/themes/app_theme.dart';
@@ -259,11 +265,7 @@ class _CustomerForm extends State<CustomerForm>{
 
   @override
   Widget build(BuildContext context) {
-    return  /*SafeArea(
-        child: */
-            /*ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760, maxHeight: 800),
-            child: */
+    return  
             SingleChildScrollView(
               padding: const EdgeInsets.all(10),
               child: 
@@ -274,7 +276,7 @@ class _CustomerForm extends State<CustomerForm>{
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(5),
                   border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
@@ -289,7 +291,6 @@ class _CustomerForm extends State<CustomerForm>{
                 Center( child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    //_buildStepHeader(currentForm,totalForms),
                     
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
@@ -300,6 +301,9 @@ class _CustomerForm extends State<CustomerForm>{
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Visibility(
+                          child:
+
                         OutlinedButton(
                           onPressed: ()=>{
                                 setState(() {
@@ -318,7 +322,9 @@ class _CustomerForm extends State<CustomerForm>{
                           ),
                           child: const Text('← Back',
                               style: TextStyle(fontWeight: FontWeight.w700)),
-                        ),
+                        )
+                    ),
+
                         const SizedBox(width: 12),
                         FilledButton(
                           onPressed: ()=>{
@@ -344,15 +350,10 @@ class _CustomerForm extends State<CustomerForm>{
               ),
               
               ),
-              
-            //),
             
             ],
             )
-            );//,
-         // );
-       
-    //  );
+            );
   }
 
   Widget getScreen(int screenIndex){
@@ -360,23 +361,41 @@ class _CustomerForm extends State<CustomerForm>{
     switch (screenIndex){
       case 0:
         return PersonalDetailsUI();
-      break;
+      
 
       case 1:
         return AddressScreenUI();
-      break;
+     
 
       case 2:
         return ContactInfoUI();
 
       case 3:
         return IdentificationScreenUI();
+      
+      case 4:
+        return BankingRelationshipInformationUI();
+      
+      case 5:
+        return UserImagesUI();
+      
+      case 6:
+        return NextOfKinUI();
+      
+      case 7:
+        return CollateralInfoUI();
+      
+      case 8:
+        return AMLInfoUI();
+      
+      case 9:
+        return CustomInfoUI();
       default:
-        PersonalDetailsUI();
-      break;
+        return PersonalDetailsUI();
+   
     }
 
-    return PersonalDetailsUI();
+    //return PersonalDetailsUI();
   }
   Widget _buildStepHeader(int currentForm, totalForms) {
 
