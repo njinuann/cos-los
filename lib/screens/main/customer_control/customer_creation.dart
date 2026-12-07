@@ -302,6 +302,7 @@ class _CustomerForm extends State<CustomerForm>{
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Visibility(
+                          visible: currentForm==0?false:true,
                           child:
 
                         OutlinedButton(
@@ -326,6 +327,9 @@ class _CustomerForm extends State<CustomerForm>{
                     ),
 
                         const SizedBox(width: 12),
+                        Visibility(
+                          visible: currentForm==totalForms?false:true,
+                          child:
                         FilledButton(
                           onPressed: ()=>{
                             setState(() {
@@ -342,6 +346,7 @@ class _CustomerForm extends State<CustomerForm>{
                           ),
                           child: const Text('Continue →',
                               style: TextStyle(fontWeight: FontWeight.w700)),
+                        )
                         ),
                       ],
                     ),
