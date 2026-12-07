@@ -13,7 +13,7 @@ class AppColors {
 const customerScreens = [
   "Personal Details",
   "Address Details",
-  "Contact Information"
+  "Contact Information",
   "Identification Infomation",
   "Banking Relationship Information",
   "Customer Images",

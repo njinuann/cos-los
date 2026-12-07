@@ -1,7 +1,10 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
 import 'data.dart';
+import '../../../../helpers/cool_widgets.dart';
+
 class AddressScreenUI extends StatefulWidget {
   const AddressScreenUI({super.key});
 
@@ -11,11 +14,12 @@ class AddressScreenUI extends StatefulWidget {
 
 class _AddressScreenState extends State<AddressScreenUI> {
   final _formKey = GlobalKey<FormState>();
-
+  late Future<Lookups> _lookups;
   String? _country, _county, _town, _ward, _branch;
   final _postalCode = TextEditingController();
   final _postalAddress = TextEditingController();
   final _physicalAddress = TextEditingController();
+   void _retry() => setState(() => _lookups = LookupService.fetch());
 
   bool _saved = true;
 
@@ -31,6 +35,14 @@ class _AddressScreenState extends State<AddressScreenUI> {
   String get _selectedLocation {
     final parts = [_ward, _town, _county, _country].whereType<String>();
     return parts.isEmpty ? 'Select your location above' : parts.join(', ');
+  }
+
+  LookupItem? _title, _category, _customerType, _marital, _gender;
+
+   @override
+  void initState() {
+    super.initState();
+    _lookups = LookupService.fetch();
   }
 
   @override
@@ -73,7 +85,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label(label, required: required),
+          coolLabel(label, required: required),
           const SizedBox(height: 8),
           CustomDropdown<LookupItem>(
             hintText: items.isEmpty ? 'No options available' : hint,
@@ -96,6 +108,32 @@ class _AddressScreenState extends State<AddressScreenUI> {
       ),
     );
   }
+
+  Widget _form(BuildContext context, Lookups l) {
+    return FormBuilder(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 24),
+          _lookupDropdown('Country of Residence', 'Select Country', l.titles, _title,
+              (v) => _title = v),
+          _lookupDropdown('Cities', 'Select City',
+              l.categories, _category, (v) => _category = v),
+         /* _lookupDropdown('Customer Type Id', 'Select Customer Type',
+              l.customerTypes, _customerType, (v) => _customerType = v),
+          _lookupDropdown('Marital Status', 'Select Marital Status',
+              l.maritalStatuses, _marital, (v) => _marital = v),
+          _lookupDropdown('Customer Gender', 'Select Customer Gender',
+              l.genders, _gender, (v) => _gender = v),*/
+          textField(context,'Address 1', 'address_1'),
+        textField(context,'Address 2', 'address_2', required: false),
+         // _textField(context,'Surname', 'surname'),
+        ],
+      ),
+    );
+  }
+  
   
   @override
   Widget build(BuildContext context) {
@@ -115,154 +153,21 @@ class _AddressScreenState extends State<AddressScreenUI> {
           ],
         ),
         const Divider(height: 24, color: AppColors.blueLight, thickness: 1.5),
-        CustomDropdown<LookupItem>(
-            hintText: items.isEmpty ? 'No options available' : hint,
-            items: items,
-            initialItem: selected,
-            enabled: items.isNotEmpty,
-            validateOnChange: true,
-            validator: (v) => (required && v == null) ? 'Required' : null,
-            decoration: CustomDropdownDecoration(
-              closedBorder: Border.all(
-                color: const Color.fromRGBO(0, 0, 235, 0.11),
-                width: 1.0,
-              ),
-              closedBorderRadius: BorderRadius.circular(8.0),
-              headerStyle: const TextStyle(fontWeight: FontWeight.normal),
-            ),
-            onChanged: (v) => assign(v), // no setState needed
-          ),
-        _twoCol(
-          _dropdown(
-            label: 'Country of residence',
-            required: true,
-            value: _country,
-            items: ["Uganda","Kenya"],//kLocations.keys.toList(),
-            hint: 'Select country',
-            onChanged: (v) => setState(() {
-             /* _country = v;
-              _county = _town = _ward = null;
-              _saved = false;*/
-            }),
-          ),
-          _dropdown(
-            label: 'Town / City',
-            required: true,
-            helper: 'Town / city is filtered by the selected county',
-            value: _town,
-            items: _towns,
-            hint: 'Select town / city',
-            onChanged: (v) => setState(() {
-              _town = v;
-              _ward = null;
-              _saved = false;
-            }),
-          )
-        ),
-        /*
-        _twoCol(
-          _dropdown(
-            label: 'Town / City',
-            required: true,
-            helper: 'Town / city is filtered by the selected county',
-            value: _town,
-            items: _towns,
-            hint: 'Select town / city',
-            onChanged: (v) => setState(() {
-              _town = v;
-              _ward = null;
-              _saved = false;
-            }),
-          ),
-          _dropdown(
-            label: 'District / Ward',
-            optional: true,
-            helper: 'Optional; filtered by the selected town / city',
-            value: _ward,
-            items: _wards,
-            hint: 'Select district / ward',
-            validate: false,
-            onChanged: (v) => setState(() {
-              _ward = v;
-              _saved = false;
-            }),
-          ),
-        ),
-        */
-        _label('Address Line 1', required: true),
-        const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: TextFormField(
-            controller: _postalCode,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => _markDirty(),
-            decoration: const InputDecoration(hintText: 'e.g. 00100'),
-          ),
-        ),
-        const SizedBox(height: 10),
-        /*
-        Text.rich(
-          TextSpan(
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-            children: [
-              const TextSpan(text: 'Selected location: '),
-              TextSpan(
-                text: _selectedLocation,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, color: AppColors.navy),
-              ),
-            ],
-          ),
-        ),*/
-        const SizedBox(height: 22),
-
-        _label('Address Line 2', required: false),
-        //_helper('As used in official correspondence'),
-        const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: TextFormField(
-            controller: _postalCode,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => _markDirty(),
-            decoration: const InputDecoration(hintText: 'e.g. 00100'),
-          ),
-        ),
-        const SizedBox(height: 18),
-        /*
-        _label('Physical / residential address', required: true),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _physicalAddress,
-          onChanged: (_) => _markDirty(),
-          maxLines: 3,
-          decoration:
-              const InputDecoration(hintText: 'Building, road, estate'),
-          validator: (v) => (v == null || v.trim().isEmpty)
-              ? 'Physical address is required'
-              : null,
-        ),
-        const SizedBox(height: 18),
-        
-        _label('Nearest Fortune SACCO branch', required: true),
-        _helper('Select the branch most convenient to you'),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          value: _branch,
-          isExpanded: true,
-          icon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
-          decoration: const InputDecoration(hintText: 'Select...'),
-          items: kBranches
-              .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-              .toList(),
-          onChanged: (v) => setState(() {
-            _branch = v;
-            _saved = false;
-          }),
-          validator: (v) => v == null ? 'Please select a branch' : null,
-        ),
-        */
+       FutureBuilder<Lookups>(
+      future: _lookups,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snap.hasError || !snap.hasData) {
+          return errorView(snap.error,_retry);
+        }
+        return _form(context,snap.data!);
+      },
+    ),
         const SizedBox(height: 24),
       ],
     );
@@ -321,47 +226,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
     );
   }
 
-  // ───────────── helpers ─────────────
-  Widget _twoCol(Widget a, Widget b) {
-    return LayoutBuilder(builder: (context, c) {
-      final wide = c.maxWidth > 560;
-      final children = wide
-          ? [
-              Expanded(child: a),
-              const SizedBox(width: 16),
-              Expanded(child: b),
-            ]
-          : [a, const SizedBox(height: 16), b];
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: wide
-            ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: children)
-            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-      );
-    });
-  }
 
-  Widget _label(String text, {bool required = false, bool optional = false}) {
-    return Text.rich(
-      TextSpan(
-        text: text,
-        style: const TextStyle(
-            fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.navy),
-        children: [
-          if (required)
-            const TextSpan(
-                text: ' *', style: TextStyle(color: AppColors.required)),
-          if (optional)
-            const TextSpan(
-                text: '  (optional)',
-                style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textMuted)),
-        ],
-      ),
-    );
-  }
 
   Widget _helper(String text) => Padding(
         padding: const EdgeInsets.only(top: 3),
@@ -383,7 +248,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label(label, required: required, optional: optional),
+        coolLabel(label, required: required),
         if (helper != null) _helper(helper),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(

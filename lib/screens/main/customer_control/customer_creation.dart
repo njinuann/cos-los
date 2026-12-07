@@ -18,7 +18,9 @@ import 'package:nawiriapp/features/workflow/process/presentation/applications_li
 import 'package:nawiriapp/features/workflow/process/provider/wf_provider.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation_ai.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/contact_info_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/data.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/identification_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
 import 'package:provider/provider.dart';
 import '../../../core/themes/app_theme.dart';
@@ -364,6 +366,11 @@ class _CustomerForm extends State<CustomerForm>{
         return AddressScreenUI();
       break;
 
+      case 2:
+        return ContactInfoUI();
+
+      case 3:
+        return IdentificationScreenUI();
       default:
         PersonalDetailsUI();
       break;
