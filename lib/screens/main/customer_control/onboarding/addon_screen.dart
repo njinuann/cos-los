@@ -113,18 +113,17 @@ class CustomInfoState extends State<CustomInfoUI> {
   void initState() {
     super.initState();
     _lookups = LookupService.fetch();
-    _entries.add(_KinEntry(_nextId++)); // start with one entry
+    _entries.add(_KinEntry(_nextId++)); 
   }
 
   void _retry() => setState(() => _lookups = LookupService.fetch());
 
-  /// Call from the parent's Next/Submit button via a GlobalKey.
-  /// Returns one map per Custom Info, or null if any entry is invalid.
+
   List<Map<String, dynamic>>? validateAndGetValues() {
     final result = <Map<String, dynamic>>[];
     _KinEntry? firstInvalid;
 
-    // Validate every entry (no early exit) so all errors show at once.
+    
     for (final e in _entries) {
       final ok = e.formKey.currentState?.saveAndValidate() ?? false;
       if (!ok) {
@@ -149,7 +148,6 @@ class CustomInfoState extends State<CustomInfoUI> {
     return result;
   }
 
-  // ───────────── add / remove ─────────────
   void _add() {
     if (_entries.length >= _maxEntries) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -184,7 +182,7 @@ class CustomInfoState extends State<CustomInfoUI> {
     setState(() => _entries.remove(entry));
   }
 
-  // ───────────── build ─────────────
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Lookups>(
@@ -245,17 +243,7 @@ class CustomInfoState extends State<CustomInfoUI> {
   }
 
   Widget _entryCard(_KinEntry entry, int index, Lookups l) {
-    return /*Container(
-      // ValueKey keeps each card's state attached to its entry when others are removed.
-      key: ValueKey(entry.id),
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color.fromRGBO(0, 0, 235, 0.11)),
-      ),
-      child: */FormBuilder(
+    return FormBuilder(
         key: entry.formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,10 +286,10 @@ class CustomInfoState extends State<CustomInfoUI> {
           ],
         ),
       );
-   // );
+
   }
 
-  // ───────────── helpers ─────────────
+
   Widget _lookupDropdown(
     String label,
     String hint,

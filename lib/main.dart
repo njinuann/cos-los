@@ -49,7 +49,7 @@ import 'package:nawiriapp/features/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
-import 'package:nawiriapp/screens/main/customer_control/customer_creation_ai.dart';
+
 import 'package:provider/provider.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();

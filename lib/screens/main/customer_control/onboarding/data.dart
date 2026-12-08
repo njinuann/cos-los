@@ -73,3 +73,18 @@ String? _country, _county, _town, _ward, _branch;
     final parts = [_ward, _town, _county, _country].whereType<String>();
     return parts.isEmpty ? 'Select your location above' : parts.join(', ');
   }
+
+class ScreenTracker {
+  /// private constructor
+  int _formIndex = 0;
+  ScreenTracker._();
+  /// the one and only instance of this singleton
+  static final instance = ScreenTracker._();
+  setFormIndex(int index){
+    _formIndex = index;
+  }
+
+  int getFormIndex(int index){
+    return _formIndex;
+  }
+}
