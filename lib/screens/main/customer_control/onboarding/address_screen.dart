@@ -5,7 +5,10 @@ import 'dart:convert';
 
 import 'data.dart';
 import '../../../../helpers/cool_widgets.dart';
+import 'helpers/network_helper.dart';
 import 'package:http/http.dart' as http;
+
+
 
 // ───────────── model ─────────────
 class DropdownItem {
@@ -31,18 +34,12 @@ class DropdownItem {
 }
 
 class Dropdowns {
-  final List<DropdownItem> titles;
-  final List<DropdownItem> categories;
-  final List<DropdownItem> customerTypes;
-  final List<DropdownItem> maritalStatuses;
-  final List<DropdownItem> genders;
+  final List<DropdownItem> countries;
+  final List<DropdownItem> cities;
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
-    required this.genders,
+    required this.countries,
+    required this.cities
   });
 
   static List<DropdownItem> _list(dynamic raw) => (raw as List)
@@ -51,28 +48,11 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-    titles: _list(j['titles']),
-    categories: _list(j['categories']),
-    customerTypes: _list(j['customerTypes']),
-    maritalStatuses: _list(j['maritalStatuses']),
-    genders: _list(j['genders']),
+    countries: _list(j['countries']),
+    cities: _list(j['cities']),
   );
 }
 
-// ───────────── service ─────────────
-class DropdownService {
-  static const _url = 'http://10.0.2.2:8080/los/api/v1/dropdowns/addressDetails';
-  //static const _xurl = 'http://10.0.2.2:8080/los/api/v1/dropdowns?category=personalDetails';
-  static Future<Dropdowns> fetch() async {
-    final res = await http
-        .get(Uri.parse(_url))
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) {
-      throw Exception('Failed to load Dropdowns ${Uri.parse(_url)} -- (${res.statusCode})');
-    }
-    return Dropdowns.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
-  }
-}
 
 class AddressScreenUI extends StatefulWidget {
   const AddressScreenUI({super.key});
@@ -84,20 +64,20 @@ class AddressScreenUI extends StatefulWidget {
 class _AddressScreenState extends State<AddressScreenUI> {
   final _formKey = GlobalKey<FormState>();
   late Future<Dropdowns> _Dropdowns;
-  String? _country, _county, _town, _ward, _branch;
+
   final _postalCode = TextEditingController();
   final _postalAddress = TextEditingController();
   final _physicalAddress = TextEditingController();
-   void _retry() => setState(() => _Dropdowns = DropdownService.fetch());
+   void _retry() => setState(() => _Dropdowns = CustomDropdownService.fetch<Dropdowns>("addressDetails",(j) => Dropdowns.fromJson(j as Map<String, dynamic>)));
 
   bool _saved = true;
 
-  DropdownItem? _title, _category, _customerType, _marital, _gender;
+  DropdownItem? _country, _city;
 
    @override
   void initState() {
     super.initState();
-    _Dropdowns = DropdownService.fetch();
+    _Dropdowns = CustomDropdownService.fetch("addressDetails",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
   }
 
   @override
@@ -171,16 +151,17 @@ class _AddressScreenState extends State<AddressScreenUI> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //const SizedBox(height: 24),
-          _DropdownDropdown('Country of Residence', 'Select Country', l.titles, _title,
-              (v) => _title = v),
+          _DropdownDropdown('Country of Residence', 'Select Country', l.countries, _country,
+              (v)=>{ _country = v,
+                if (v?.code != null){
+                  _Dropdowns = CustomDropdownService.fetch("addressDetails?country_code=${v?.code}",(j) => Dropdowns.fromJson(j as Map<String, dynamic>))
+                }
+
+
+              }),
           _DropdownDropdown('Cities', 'Select City',
-              l.categories, _category, (v) => _category = v),
-         /* _DropdownDropdown('Customer Type Id', 'Select Customer Type',
-              l.customerTypes, _customerType, (v) => _customerType = v),
-          _DropdownDropdown('Marital Status', 'Select Marital Status',
-              l.maritalStatuses, _marital, (v) => _marital = v),
-          _DropdownDropdown('Customer Gender', 'Select Customer Gender',
-              l.genders, _gender, (v) => _gender = v),*/
+              l.cities, _city, (v) => _city = v),
+
           textField(context,'Address 1', 'address_1'),
         textField(context,'Address 2', 'address_2', required: false),
          // _textField(context,'Surname', 'surname'),

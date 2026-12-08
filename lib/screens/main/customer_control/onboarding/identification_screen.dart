@@ -1,11 +1,40 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+
 import 'data.dart';
 import '../../../../helpers/cool_widgets.dart';
 import 'package:flutter_holo_date_picker/flutter_holo_date_picker.dart';
 
+class Dropdowns {
+  final List<LookupItem> titles;
+  final List<LookupItem> categories;
+  final List<LookupItem> customerTypes;
+  final List<LookupItem> maritalStatuses;
+  final List<LookupItem> genders;
+
+  const Dropdowns({
+    required this.titles,
+    required this.categories,
+    required this.customerTypes,
+    required this.maritalStatuses,
+    required this.genders,
+  });
+
+  static List<LookupItem> _list(dynamic raw) => (raw as List)
+      .map((e) => LookupItem.fromJson(e as Map<String, dynamic>))
+      .toList();
+
+  // Adjust the keys to match your API response.
+  factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
+    titles: _list(j['titles']),
+    categories: _list(j['categories']),
+    customerTypes: _list(j['customerTypes']),
+    maritalStatuses: _list(j['maritalStatuses']),
+    genders: _list(j['genders']),
+  );
+}
 
 class IdentificationScreenUI extends StatefulWidget {
   const IdentificationScreenUI({super.key});
@@ -18,12 +47,12 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _issueDateController = TextEditingController();
   final TextEditingController _expiryDateController = TextEditingController();
-  late Future<Lookups> _lookups;
+  late Future<Dropdowns> _Dropdowns;
   String? _country, _county, _town, _ward, _branch;
   final _postalCode = TextEditingController();
   final _postalIdentification = TextEditingController();
   final _physicalIdentification = TextEditingController();
-   void _retry() => setState(() => _lookups = LookupService.fetch());
+   void _retry() => setState(() => _Dropdowns = CustomDropdownService.fetch<Dropdowns>("identification",(j) => Dropdowns.fromJson(j as Map<String, dynamic>)));
 
   bool _saved = true;
 
@@ -38,7 +67,7 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
    @override
   void initState() {
     super.initState();
-    _lookups = LookupService.fetch();
+    _Dropdowns = CustomDropdownService.fetch<Dropdowns>("identification",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
   }
 
   @override
@@ -68,11 +97,11 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
     }
   }
 
-  Widget _lookupDropdown(
+  Widget _DropdownDropdown(
     String label,
     String hint,
     List<LookupItem> items,
-    LookupItem? selected,
+      LookupItem? selected,
     void Function(LookupItem?) assign, {
     bool required = true,
   }) {
@@ -105,7 +134,7 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
     );
   }
 
-  Widget _form(BuildContext context, Lookups l) {
+  Widget _form(BuildContext context, Dropdowns l) {
     
 
 
@@ -115,7 +144,7 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _lookupDropdown('Identification Type', 'Select Identification Type', l.titles, _title,
+          _DropdownDropdown('Identification Type', 'Select Identification Type', l.titles, _title,
               (v) => _title = v),
           textField(context,'ID Number', 'id_no'),
           const SizedBox(height: 24),
@@ -273,8 +302,8 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
           ],
         ),
         const Divider(height: 24, color: AppColors.blueLight, thickness: 1.5),
-       FutureBuilder<Lookups>(
-      future: _lookups,
+       FutureBuilder<Dropdowns>(
+      future: _Dropdowns,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(

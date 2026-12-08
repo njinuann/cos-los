@@ -6,6 +6,9 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+
 
 import 'data.dart'; // AppColors
 
@@ -61,21 +64,6 @@ class Dropdowns {
       );
 }
 
-// ───────────── service ─────────────
-class Dropdownservice {
-  static const _url = 'http://10.0.2.2:8080/los/api/v1/dropdowns/personalDetails';
-  //static const _xurl = 'http://10.0.2.2:8080/los/api/v1/dropdowns?category=personalDetails';
-  static Future<Dropdowns> fetch() async {
-    final res = await http
-        .get(Uri.parse(_url))
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) {
-      throw Exception('Failed to load Dropdowns ${Uri.parse(_url)} -- (${res.statusCode})');
-    }
-    return Dropdowns.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
-  }
-}
-
 // ───────────── UI ─────────────
 class PersonalDetailsUI extends StatefulWidget {
   const PersonalDetailsUI({super.key});
@@ -85,6 +73,7 @@ class PersonalDetailsUI extends StatefulWidget {
 }
 
 class PersonalDetailsState extends State<PersonalDetailsUI> {
+
   final _formKey = GlobalKey<FormBuilderState>();
   late Future<Dropdowns> _Dropdowns;
 
@@ -94,10 +83,10 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
   @override
   void initState() {
     super.initState();
-    _Dropdowns = Dropdownservice.fetch();
+    _Dropdowns = CustomDropdownService.fetch<Dropdowns>("personalDetails",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
   }
 
-  void _retry() => setState(() => _Dropdowns = Dropdownservice.fetch());
+  void _retry() => setState(() => _Dropdowns = CustomDropdownService.fetch<Dropdowns>("personalDetails",(j) => Dropdowns.fromJson(j as Map<String, dynamic>)));
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {

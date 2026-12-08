@@ -24,6 +24,7 @@ import 'package:nawiriapp/screens/main/customer_control/onboarding/collateralinf
 import 'package:nawiriapp/screens/main/customer_control/onboarding/contact_info_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/customer_image_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/data.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/identification_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/nextofkin_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
@@ -110,6 +111,8 @@ class _CustomerScreenState extends State<CustomerScreen> {
     super.initState();
     fetchUser();
     initiateApp();
+    CustomDropdownService.baseUrl = 'http://10.0.2.2:8080/los/api/v1/dropdowns';
+    print("Using Custom Dropdown Service At: ${CustomDropdownService.baseUrl}");
   }
 
   String get _initials {
