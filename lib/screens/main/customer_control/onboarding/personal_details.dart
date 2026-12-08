@@ -10,13 +10,13 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'data.dart'; // AppColors
 
 // ───────────── model ─────────────
-class LookupItem {
+class DropdownItem {
   final String code;
   final String name;
-  const LookupItem({required this.code, required this.name});
+  const DropdownItem({required this.code, required this.name});
 
   // Adjust the keys to match your API response.
-  factory LookupItem.fromJson(Map<String, dynamic> j) => LookupItem(
+  factory DropdownItem.fromJson(Map<String, dynamic> j) => DropdownItem(
         code: j['code'].toString(),
         name: j['name'].toString(),
       );
@@ -26,20 +26,20 @@ class LookupItem {
   String toString() => name;
 
   @override
-  bool operator ==(Object other) => other is LookupItem && other.code == code;
+  bool operator ==(Object other) => other is DropdownItem && other.code == code;
 
   @override
   int get hashCode => code.hashCode;
 }
 
-class Lookups {
-  final List<LookupItem> titles;
-  final List<LookupItem> categories;
-  final List<LookupItem> customerTypes;
-  final List<LookupItem> maritalStatuses;
-  final List<LookupItem> genders;
+class Dropdowns {
+  final List<DropdownItem> titles;
+  final List<DropdownItem> categories;
+  final List<DropdownItem> customerTypes;
+  final List<DropdownItem> maritalStatuses;
+  final List<DropdownItem> genders;
 
-  const Lookups({
+  const Dropdowns({
     required this.titles,
     required this.categories,
     required this.customerTypes,
@@ -47,12 +47,12 @@ class Lookups {
     required this.genders,
   });
 
-  static List<LookupItem> _list(dynamic raw) => (raw as List)
-      .map((e) => LookupItem.fromJson(e as Map<String, dynamic>))
+  static List<DropdownItem> _list(dynamic raw) => (raw as List)
+      .map((e) => DropdownItem.fromJson(e as Map<String, dynamic>))
       .toList();
 
   // Adjust the keys to match your API response.
-  factory Lookups.fromJson(Map<String, dynamic> j) => Lookups(
+  factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
         titles: _list(j['titles']),
         categories: _list(j['categories']),
         customerTypes: _list(j['customerTypes']),
@@ -62,17 +62,17 @@ class Lookups {
 }
 
 // ───────────── service ─────────────
-class LookupService {
-  static const _url = 'http://10.0.2.2:8080/los/api/v1/auth/lookups';
-
-  static Future<Lookups> fetch() async {
+class Dropdownservice {
+  static const _url = 'http://10.0.2.2:8080/los/api/v1/dropdowns/personalDetails';
+  //static const _xurl = 'http://10.0.2.2:8080/los/api/v1/dropdowns?category=personalDetails';
+  static Future<Dropdowns> fetch() async {
     final res = await http
         .get(Uri.parse(_url))
         .timeout(const Duration(seconds: 15));
     if (res.statusCode != 200) {
-      throw Exception('Failed to load lookups (${res.statusCode})');
+      throw Exception('Failed to load Dropdowns ${Uri.parse(_url)} -- (${res.statusCode})');
     }
-    return Lookups.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    return Dropdowns.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
   }
 }
 
@@ -86,18 +86,18 @@ class PersonalDetailsUI extends StatefulWidget {
 
 class PersonalDetailsState extends State<PersonalDetailsUI> {
   final _formKey = GlobalKey<FormBuilderState>();
-  late Future<Lookups> _lookups;
+  late Future<Dropdowns> _Dropdowns;
 
   // Selected dropdown values (send item.code to your backend).
-  LookupItem? _title, _category, _customerType, _marital, _gender;
+  DropdownItem? _title, _category, _customerType, _marital, _gender;
 
   @override
   void initState() {
     super.initState();
-    _lookups = LookupService.fetch();
+    _Dropdowns = Dropdownservice.fetch();
   }
 
-  void _retry() => setState(() => _lookups = LookupService.fetch());
+  void _retry() => setState(() => _Dropdowns = Dropdownservice.fetch());
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {
@@ -115,8 +115,8 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Lookups>(
-      future: _lookups,
+    return FutureBuilder<Dropdowns>(
+      future: _Dropdowns,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(
@@ -143,30 +143,30 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _retry,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            icon: const Icon(Icons.refresh, color: Colors.black,),
+            label: const Text('Retry',style: TextStyle(color: Colors.black)),
           ),
         ],
       ),
     );
   }
 
-  Widget _form(Lookups l) {
+  Widget _form(Dropdowns l) {
     return FormBuilder(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _lookupDropdown('Title', 'Select Customer Title', l.titles, _title,
+          _DropdownDropdown('Title', 'Select Customer Title', l.titles, _title,
               (v) => _title = v),
-          _lookupDropdown('Customer Category', 'Select Customer Category',
+          _DropdownDropdown('Customer Category', 'Select Customer Category',
               l.categories, _category, (v) => _category = v),
-          _lookupDropdown('Customer Type Id', 'Select Customer Type',
+          _DropdownDropdown('Customer Type Id', 'Select Customer Type',
               l.customerTypes, _customerType, (v) => _customerType = v),
-          _lookupDropdown('Marital Status', 'Select Marital Status',
+          _DropdownDropdown('Marital Status', 'Select Marital Status',
               l.maritalStatuses, _marital, (v) => _marital = v),
-          _lookupDropdown('Customer Gender', 'Select Customer Gender',
+          _DropdownDropdown('Customer Gender', 'Select Customer Gender',
               l.genders, _gender, (v) => _gender = v),
           _textField('First Name', 'first_name'),
           _textField('Middle Name', 'middle_name', required: false),
@@ -177,12 +177,12 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
   }
 
   // ───────────── helpers ─────────────
-  Widget _lookupDropdown(
+  Widget _DropdownDropdown(
     String label,
     String hint,
-    List<LookupItem> items,
-    LookupItem? selected,
-    void Function(LookupItem?) assign, {
+    List<DropdownItem> items,
+    DropdownItem? selected,
+    void Function(DropdownItem?) assign, {
     bool required = true,
   }) {
     return Padding(
@@ -192,7 +192,7 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
         children: [
           _label(label, required: required),
           const SizedBox(height: 8),
-          CustomDropdown<LookupItem>(
+          CustomDropdown<DropdownItem>(
             hintText: items.isEmpty ? 'No options available' : hint,
             items: items,
             initialItem: selected,

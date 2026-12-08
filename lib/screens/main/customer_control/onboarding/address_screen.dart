@@ -1,9 +1,78 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
+import 'dart:convert';
+
 import 'data.dart';
 import '../../../../helpers/cool_widgets.dart';
+import 'package:http/http.dart' as http;
+
+// ───────────── model ─────────────
+class DropdownItem {
+  final String code;
+  final String name;
+  const DropdownItem({required this.code, required this.name});
+
+  // Adjust the keys to match your API response.
+  factory DropdownItem.fromJson(Map<String, dynamic> j) => DropdownItem(
+    code: j['code'].toString(),
+    name: j['name'].toString(),
+  );
+
+  // CustomDropdown displays toString() by default.
+  @override
+  String toString() => name;
+
+  @override
+  bool operator ==(Object other) => other is DropdownItem && other.code == code;
+
+  @override
+  int get hashCode => code.hashCode;
+}
+
+class Dropdowns {
+  final List<DropdownItem> titles;
+  final List<DropdownItem> categories;
+  final List<DropdownItem> customerTypes;
+  final List<DropdownItem> maritalStatuses;
+  final List<DropdownItem> genders;
+
+  const Dropdowns({
+    required this.titles,
+    required this.categories,
+    required this.customerTypes,
+    required this.maritalStatuses,
+    required this.genders,
+  });
+
+  static List<DropdownItem> _list(dynamic raw) => (raw as List)
+      .map((e) => DropdownItem.fromJson(e as Map<String, dynamic>))
+      .toList();
+
+  // Adjust the keys to match your API response.
+  factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
+    titles: _list(j['titles']),
+    categories: _list(j['categories']),
+    customerTypes: _list(j['customerTypes']),
+    maritalStatuses: _list(j['maritalStatuses']),
+    genders: _list(j['genders']),
+  );
+}
+
+// ───────────── service ─────────────
+class DropdownService {
+  static const _url = 'http://10.0.2.2:8080/los/api/v1/dropdowns/addressDetails';
+  //static const _xurl = 'http://10.0.2.2:8080/los/api/v1/dropdowns?category=personalDetails';
+  static Future<Dropdowns> fetch() async {
+    final res = await http
+        .get(Uri.parse(_url))
+        .timeout(const Duration(seconds: 15));
+    if (res.statusCode != 200) {
+      throw Exception('Failed to load Dropdowns ${Uri.parse(_url)} -- (${res.statusCode})');
+    }
+    return Dropdowns.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+}
 
 class AddressScreenUI extends StatefulWidget {
   const AddressScreenUI({super.key});
@@ -14,35 +83,21 @@ class AddressScreenUI extends StatefulWidget {
 
 class _AddressScreenState extends State<AddressScreenUI> {
   final _formKey = GlobalKey<FormState>();
-  late Future<Lookups> _lookups;
+  late Future<Dropdowns> _Dropdowns;
   String? _country, _county, _town, _ward, _branch;
   final _postalCode = TextEditingController();
   final _postalAddress = TextEditingController();
   final _physicalAddress = TextEditingController();
-   void _retry() => setState(() => _lookups = LookupService.fetch());
+   void _retry() => setState(() => _Dropdowns = DropdownService.fetch());
 
   bool _saved = true;
 
-  List<String> get _counties =>
-      _country == null ? [] : kLocations[_country]!.keys.toList();
-  List<String> get _towns => _county == null
-      ? []
-      : kLocations[_country]![_county]!.keys.toList();
-  List<String> get _wards => _town == null
-      ? []
-      : kLocations[_country]![_county]![_town]!;
-
-  String get _selectedLocation {
-    final parts = [_ward, _town, _county, _country].whereType<String>();
-    return parts.isEmpty ? 'Select your location above' : parts.join(', ');
-  }
-
-  LookupItem? _title, _category, _customerType, _marital, _gender;
+  DropdownItem? _title, _category, _customerType, _marital, _gender;
 
    @override
   void initState() {
     super.initState();
-    _lookups = LookupService.fetch();
+    _Dropdowns = DropdownService.fetch();
   }
 
   @override
@@ -72,12 +127,12 @@ class _AddressScreenState extends State<AddressScreenUI> {
     }
   }
 
-  Widget _lookupDropdown(
+  Widget _DropdownDropdown(
     String label,
     String hint,
-    List<LookupItem> items,
-    LookupItem? selected,
-    void Function(LookupItem?) assign, {
+    List<DropdownItem> items,
+    DropdownItem? selected,
+    void Function(DropdownItem?) assign, {
     bool required = true,
   }) {
     return Padding(
@@ -87,7 +142,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
         children: [
           coolLabel(label, required: required),
           const SizedBox(height: 8),
-          CustomDropdown<LookupItem>(
+          CustomDropdown<DropdownItem>(
             hintText: items.isEmpty ? 'No options available' : hint,
             items: items,
             initialItem: selected,
@@ -109,22 +164,22 @@ class _AddressScreenState extends State<AddressScreenUI> {
     );
   }
 
-  Widget _form(BuildContext context, Lookups l) {
+  Widget _form(BuildContext context, Dropdowns l) {
     return FormBuilder(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
-          _lookupDropdown('Country of Residence', 'Select Country', l.titles, _title,
+          //const SizedBox(height: 24),
+          _DropdownDropdown('Country of Residence', 'Select Country', l.titles, _title,
               (v) => _title = v),
-          _lookupDropdown('Cities', 'Select City',
+          _DropdownDropdown('Cities', 'Select City',
               l.categories, _category, (v) => _category = v),
-         /* _lookupDropdown('Customer Type Id', 'Select Customer Type',
+         /* _DropdownDropdown('Customer Type Id', 'Select Customer Type',
               l.customerTypes, _customerType, (v) => _customerType = v),
-          _lookupDropdown('Marital Status', 'Select Marital Status',
+          _DropdownDropdown('Marital Status', 'Select Marital Status',
               l.maritalStatuses, _marital, (v) => _marital = v),
-          _lookupDropdown('Customer Gender', 'Select Customer Gender',
+          _DropdownDropdown('Customer Gender', 'Select Customer Gender',
               l.genders, _gender, (v) => _gender = v),*/
           textField(context,'Address 1', 'address_1'),
         textField(context,'Address 2', 'address_2', required: false),
@@ -153,8 +208,8 @@ class _AddressScreenState extends State<AddressScreenUI> {
           ],
         ),
         const Divider(height: 24, color: AppColors.blueLight, thickness: 1.5),
-       FutureBuilder<Lookups>(
-      future: _lookups,
+       FutureBuilder<Dropdowns>(
+      future: _Dropdowns,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(
