@@ -74,7 +74,7 @@ class PersonalDetailsUI extends StatefulWidget {
 
 class PersonalDetailsState extends State<PersonalDetailsUI> {
 
-  final _formKey = GlobalKey<FormBuilderState>();
+  final globalFormkey = GlobalKey<FormBuilderState>();
   late Future<Dropdowns> _Dropdowns;
 
   // Selected dropdown values (send item.code to your backend).
@@ -90,10 +90,10 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {
-    final ok = _formKey.currentState?.saveAndValidate() ?? false;
+    final ok = globalFormkey.currentState?.saveAndValidate() ?? false;
     if (!ok) return null;
     return {
-      ..._formKey.currentState!.value,
+      ...globalFormkey.currentState!.value,
       'title': _title?.code,
       'category': _category?.code,
       'customer_type': _customerType?.code,
@@ -142,7 +142,7 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
 
   Widget _form(Dropdowns l) {
     return FormBuilder(
-      key: _formKey,
+      key: globalFormkey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

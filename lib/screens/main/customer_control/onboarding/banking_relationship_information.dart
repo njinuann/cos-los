@@ -6,17 +6,18 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'data.dart'; // AppColors
 
 // ───────────── model ─────────────
-class LookupItem {
+class DropdownItem {
   final String code;
   final String name;
-  const LookupItem({required this.code, required this.name});
+  const DropdownItem({required this.code, required this.name});
 
   // Adjust the keys to match your API response.
-  factory LookupItem.fromJson(Map<String, dynamic> j) => LookupItem(
+  factory DropdownItem.fromJson(Map<String, dynamic> j) => DropdownItem(
         code: j['code'].toString(),
         name: j['name'].toString(),
       );
@@ -26,20 +27,20 @@ class LookupItem {
   String toString() => name;
 
   @override
-  bool operator ==(Object other) => other is LookupItem && other.code == code;
+  bool operator ==(Object other) => other is DropdownItem && other.code == code;
 
   @override
   int get hashCode => code.hashCode;
 }
 
-class Lookups {
-  final List<LookupItem> titles;
-  final List<LookupItem> categories;
-  final List<LookupItem> customerTypes;
-  final List<LookupItem> maritalStatuses;
-  final List<LookupItem> genders;
+class Dropdowns {
+  final List<DropdownItem> titles;
+  final List<DropdownItem> categories;
+  final List<DropdownItem> customerTypes;
+  final List<DropdownItem> maritalStatuses;
+  final List<DropdownItem> genders;
 
-  const Lookups({
+  const Dropdowns({
     required this.titles,
     required this.categories,
     required this.customerTypes,
@@ -47,12 +48,12 @@ class Lookups {
     required this.genders,
   });
 
-  static List<LookupItem> _list(dynamic raw) => (raw as List)
-      .map((e) => LookupItem.fromJson(e as Map<String, dynamic>))
+  static List<DropdownItem> _list(dynamic raw) => (raw as List)
+      .map((e) => DropdownItem.fromJson(e as Map<String, dynamic>))
       .toList();
 
   // Adjust the keys to match your API response.
-  factory Lookups.fromJson(Map<String, dynamic> j) => Lookups(
+  factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
         titles: _list(j['titles']),
         categories: _list(j['categories']),
         customerTypes: _list(j['customerTypes']),
@@ -61,20 +62,7 @@ class Lookups {
       );
 }
 
-// ───────────── service ─────────────
-class LookupService {
-  static const _url = 'http://10.0.2.2:8080/los/api/v1/auth/lookups';
 
-  static Future<Lookups> fetch() async {
-    final res = await http
-        .get(Uri.parse(_url))
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) {
-      throw Exception('Failed to load lookups (${res.statusCode})');
-    }
-    return Lookups.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
-  }
-}
 
 // ───────────── UI ─────────────
 class BankingRelationshipInformationUI extends StatefulWidget {
@@ -86,18 +74,28 @@ class BankingRelationshipInformationUI extends StatefulWidget {
 
 class BankingRelationshipInformationState extends State<BankingRelationshipInformationUI> {
   final _formKey = GlobalKey<FormBuilderState>();
-  late Future<Lookups> _lookups;
+  late Future<Dropdowns> _dropdowns;
 
   // Selected dropdown values (send item.code to your backend).
-  LookupItem? _title, _category, _customerType, _marital, _gender;
+  DropdownItem? _title, _category, _customerType, _marital, _gender;
 
   @override
   void initState() {
     super.initState();
-    _lookups = LookupService.fetch();
+    _dropdowns  = CustomDropdownService.fetch<Dropdowns>("bankingrelationships",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
   }
 
-  void _retry() => setState(() => _lookups = LookupService.fetch());
+  void _retry() {
+    setState(() {
+
+      _dropdowns = CustomDropdownService.fetch<Dropdowns>(
+          'bankingrelationships',
+              (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
+           // encoded for you
+      );
+    });
+  }
+
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {
@@ -115,8 +113,8 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Lookups>(
-      future: _lookups,
+    return FutureBuilder<Dropdowns>(
+      future: _dropdowns,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(
@@ -151,20 +149,20 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
     );
   }
 
-  Widget _form(Lookups l) {
+  Widget _form(Dropdowns l) {
     return FormBuilder(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _lookupDropdown('Bank Branch', 'Select Bank Branch', l.titles, _title,
+          _dropdownDropdown('Bank Branch', 'Select Bank Branch', l.titles, _title,
               (v) => _title = v),
-          _lookupDropdown('Relationship Officer', 'Select Relationship officer',
+          _dropdownDropdown('Relationship Officer', 'Select Relationship officer',
               l.categories, _category, (v) => _category = v),
-          _lookupDropdown('Opening Reason', 'Select Opening Reason',
+          _dropdownDropdown('Opening Reason', 'Select Opening Reason',
               l.customerTypes, _customerType, (v) => _customerType = v),
-          _lookupDropdown('Marketting Campaign', 'Select Marketting Campaign',
+          _dropdownDropdown('Marketting Campaign', 'Select Marketting Campaign',
               l.maritalStatuses, _marital, (v) => _marital = v),
 
         ],
@@ -173,12 +171,12 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
   }
 
   // ───────────── helpers ─────────────
-  Widget _lookupDropdown(
+  Widget _dropdownDropdown(
     String label,
     String hint,
-    List<LookupItem> items,
-    LookupItem? selected,
-    void Function(LookupItem?) assign, {
+    List<DropdownItem> items,
+    DropdownItem? selected,
+    void Function(DropdownItem?) assign, {
     bool required = true,
   }) {
     return Padding(
@@ -188,7 +186,7 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
         children: [
           _label(label, required: required),
           const SizedBox(height: 8),
-          CustomDropdown<LookupItem>(
+          CustomDropdown<DropdownItem>(
             hintText: items.isEmpty ? 'No options available' : hint,
             items: items,
             initialItem: selected,

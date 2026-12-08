@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:nawiriapp/core/constants/Constants.dart';
 import 'package:nawiriapp/core/encryption/encryption.dart';
 import 'package:flutter/material.dart';
@@ -37,9 +38,32 @@ import 'onboarding/misc_views.dart';
 *MAGIX CODEBOX
 *06/12/2026
 */
+final personalKey = GlobalKey<PersonalDetailsState>();
+final addressKey = GlobalKey<AddressScreenState>();
+final contactKey = GlobalKey<ContactInfoState>();
+final identificationKey = GlobalKey<IdentificationScreenState>();
+final bankingKey = GlobalKey<BankingRelationshipInformationState>();
+final imagesKey = GlobalKey<UserImagesState>();
+final nextOfKinKey = GlobalKey<NextOfKinState>();
+final collateralKey = GlobalKey<CollateralInfoState>();
+final amlKey = GlobalKey<AMLInfoState>();
+final customKey = GlobalKey<CustomInfoState>();
 
+late final List<GlobalKey<State>> _stepKeys = [
+  personalKey, addressKey, contactKey, identificationKey, bankingKey,
+  imagesKey, nextOfKinKey, collateralKey, amlKey, customKey,
+];
+abstract class StepFormState {
+  GlobalKey<FormBuilderState> get formKey;
+}
 const int totalForms = 9;
 final ValueNotifier<int> currentForm = ValueNotifier<int>(0);
+
+const _stepNames = [
+  'personalDetails', 'address', 'contactInfo', 'identification',
+  'bankingRelationship', 'userImages', 'nextOfKin', 'collateral',
+  'amlInfo', 'customInfo',
+];
 
 class _ServiceItem {
   final IconData icon;
@@ -126,6 +150,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
   bool hasPermission(String permission) {
     return _permissions.contains(permission);
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -256,6 +281,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                         FilledButton(
                           onPressed: ()=>{
                             setState(() {
+
                               currentForm.value = currentForm.value>=totalForms?currentForm.value:currentForm.value+1;
                               print("Current Form: ${currentForm.value}");
                             })
@@ -325,8 +351,51 @@ class CustomerForm extends StatefulWidget{
 
 class _CustomerForm extends State<CustomerForm>{
   final _formKey = GlobalKey<FormState>();
+  late PersonalDetailsUI personalDetailsUI;
+  late AddressScreenUI addressScreenUI;
+  late ContactInfoUI contactInfoUI;
+  late IdentificationScreenUI identificationScreenUI;
+  late BankingRelationshipInformationUI bankingRelationshipInformationUI;
+  late UserImagesUI userImagesUI;
+  late NextOfKinUI nextOfKinUI;
+  late CollateralInfoUI collateralInfoUI;
+  late AMLInfoUI amlInfoUI;
+  late CustomInfoUI customInfoUI;
 
+  @override
+void initState() {
+  super.initState();
 
+  personalDetailsUI = PersonalDetailsUI();
+
+  addressScreenUI = AddressScreenUI();
+  contactInfoUI = ContactInfoUI();
+  identificationScreenUI = IdentificationScreenUI();
+  bankingRelationshipInformationUI = BankingRelationshipInformationUI();
+  userImagesUI = UserImagesUI();
+  nextOfKinUI = NextOfKinUI();
+  collateralInfoUI = CollateralInfoUI();
+  amlInfoUI = AMLInfoUI();
+  customInfoUI = CustomInfoUI();
+}
+
+  void getALlValues(){
+    StepFormState? _stateAt(int i) => _stepKeys[i].currentState as StepFormState?;
+
+    /// Values from every screen, one section per step.
+    Map<String, dynamic> collectAllValues() {
+      final result = <String, dynamic>{};
+      for (var i = 0; i < _stepKeys.length; i++) {
+        final form = _stateAt(i)?.formKey.currentState;
+        print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.initialValue}");
+        // instantValue = current field values, no save() needed
+        result[_stepNames[i]] = form == null
+            ? <String, dynamic>{}
+            : Map<String, dynamic>.from(form.instantValue);
+      }
+      return result;
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return  
@@ -374,45 +443,35 @@ class _CustomerForm extends State<CustomerForm>{
 
   Widget getScreen(int screenIndex){
     print("[MAGIK]Getting screen ${screenIndex}");
-    switch (screenIndex){
-      case 0:
-        return PersonalDetailsUI();
-      
-
-      case 1:
-        return AddressScreenUI();
-     
-
-      case 2:
-        return ContactInfoUI();
-
-      case 3:
-        return IdentificationScreenUI();
-      
-      case 4:
-        return BankingRelationshipInformationUI();
-      
-      case 5:
-        return UserImagesUI();
-      
-      case 6:
-        return NextOfKinUI();
-      
-      case 7:
-        return CollateralInfoUI();
-      
-      case 8:
-        return AMLInfoUI();
-      
-      case 9:
-        return CustomInfoUI();
-      default:
-        return PersonalDetailsUI();
-   
+    switch (screenIndex) {
+        case 0:
+          return personalDetailsUI;
+        case 1:
+          return addressScreenUI;
+        case 2:
+          return contactInfoUI;
+        case 3:
+          return identificationScreenUI;
+        case 4:
+          return bankingRelationshipInformationUI;
+        case 5:
+          return userImagesUI;
+        case 6:
+          return nextOfKinUI;
+        case 7:
+          return collateralInfoUI;
+        case 8:
+          return amlInfoUI;
+        case 9:
+          return customInfoUI;
+        default:
+          return const SizedBox.shrink();
     }
-
-
   }
+
+
+
+  
   Widget _buildStepHeader() {
 
     print("Customer Form At: ${currentForm.value}");

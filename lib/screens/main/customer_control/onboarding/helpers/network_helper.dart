@@ -79,6 +79,7 @@ class CustomDropdownService {
   /// With [useCache], identical requests (same URL + query) are fetched once;
   /// failed requests are never cached.
   static Future<T> fetch<T>(
+
       String path,
       T Function(dynamic json) parser, {
         Map<String, String>? query,

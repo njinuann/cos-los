@@ -8,18 +8,12 @@ import '../../../../helpers/cool_widgets.dart';
 import 'package:flutter_holo_date_picker/flutter_holo_date_picker.dart';
 
 class Dropdowns {
-  final List<LookupItem> titles;
-  final List<LookupItem> categories;
-  final List<LookupItem> customerTypes;
-  final List<LookupItem> maritalStatuses;
-  final List<LookupItem> genders;
+  final List<LookupItem> idTypes;
+  final List<LookupItem> idFormats;
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
-    required this.genders,
+    required this.idTypes,
+    required this.idFormats,
   });
 
   static List<LookupItem> _list(dynamic raw) => (raw as List)
@@ -28,11 +22,8 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-    titles: _list(j['titles']),
-    categories: _list(j['categories']),
-    customerTypes: _list(j['customerTypes']),
-    maritalStatuses: _list(j['maritalStatuses']),
-    genders: _list(j['genders']),
+    idTypes: _list(j['idTypes']),
+    idFormats: _list(j['idFormats']),
   );
 }
 
@@ -40,10 +31,10 @@ class IdentificationScreenUI extends StatefulWidget {
   const IdentificationScreenUI({super.key});
 
   @override
-  State<IdentificationScreenUI> createState() => _IdentificationScreenState();
+  State<IdentificationScreenUI> createState() => IdentificationScreenState();
 }
 
-class _IdentificationScreenState extends State<IdentificationScreenUI> {
+class IdentificationScreenState extends State<IdentificationScreenUI> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _issueDateController = TextEditingController();
   final TextEditingController _expiryDateController = TextEditingController();
@@ -52,7 +43,7 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
   final _postalCode = TextEditingController();
   final _postalIdentification = TextEditingController();
   final _physicalIdentification = TextEditingController();
-   void _retry() => setState(() => _Dropdowns = CustomDropdownService.fetch<Dropdowns>("identification",(j) => Dropdowns.fromJson(j as Map<String, dynamic>)));
+   void _retry() => setState(() => _Dropdowns = CustomDropdownService.fetch<Dropdowns>("identifications",(j) => Dropdowns.fromJson(j as Map<String, dynamic>)));
 
   bool _saved = true;
 
@@ -61,13 +52,13 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
     return parts.isEmpty ? 'Select your location above' : parts.join(', ');
   }
 
-  LookupItem? _title, _category, _customerType, _marital, _gender;
+  LookupItem? _idTypes, _category, _customerType, _marital, _gender;
    DateTime? _selectedDate;
 
    @override
   void initState() {
     super.initState();
-    _Dropdowns = CustomDropdownService.fetch<Dropdowns>("identification",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
+    _Dropdowns = CustomDropdownService.fetch<Dropdowns>("identifications",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
   }
 
   @override
@@ -144,8 +135,8 @@ class _IdentificationScreenState extends State<IdentificationScreenUI> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _DropdownDropdown('Identification Type', 'Select Identification Type', l.titles, _title,
-              (v) => _title = v),
+          _DropdownDropdown('Identification Type', 'Select Identification Type', l.idTypes, _idTypes,
+              (v) => _idTypes = v),
           textField(context,'ID Number', 'id_no'),
           const SizedBox(height: 24),
           coolLabel("Pick ID Issue Date"),

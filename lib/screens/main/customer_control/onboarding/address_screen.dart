@@ -33,10 +33,11 @@ class DropdownItem {
   int get hashCode => code.hashCode;
 }
 
+//ValueNotifier<DropdownItem> citiesDropdown = ValueNotifier<DropdownItem>();
 class Dropdowns {
   final List<DropdownItem> countries;
   final List<DropdownItem> cities;
-
+  //final ValueNotifier<List<DropdownItem>> cities;
   const Dropdowns({
     required this.countries,
     required this.cities
@@ -58,12 +59,12 @@ class AddressScreenUI extends StatefulWidget {
   const AddressScreenUI({super.key});
 
   @override
-  State<AddressScreenUI> createState() => _AddressScreenState();
+  State<AddressScreenUI> createState() => AddressScreenState();
 }
 
-class _AddressScreenState extends State<AddressScreenUI> {
+class AddressScreenState extends State<AddressScreenUI> {
   final _formKey = GlobalKey<FormState>();
-  late Future<Dropdowns> _Dropdowns;
+  late Future<Dropdowns>? _Dropdowns;
 
   final _postalCode = TextEditingController();
   final _postalAddress = TextEditingController();
@@ -107,7 +108,7 @@ class _AddressScreenState extends State<AddressScreenUI> {
     }
   }
 
-  Widget _DropdownDropdown(
+  Widget _Dropdown(
     String label,
     String hint,
     List<DropdownItem> items,
@@ -144,6 +145,21 @@ class _AddressScreenState extends State<AddressScreenUI> {
     );
   }
 
+  void _onCountryChanged(DropdownItem? v) {
+    setState(() {
+      _country = v;
+      _city = null; // clear dependents
+
+      _Dropdowns = v == null
+          ? null
+          : CustomDropdownService.fetch<Dropdowns>(
+        'addressDetails',
+            (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
+        query: {'country_code': v.code} // encoded for you
+      );
+    });
+  }
+
   Widget _form(BuildContext context, Dropdowns l) {
     return FormBuilder(
       key: _formKey,
@@ -151,15 +167,19 @@ class _AddressScreenState extends State<AddressScreenUI> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //const SizedBox(height: 24),
-          _DropdownDropdown('Country of Residence', 'Select Country', l.countries, _country,
+          _Dropdown('Country of Residence', 'Select Country', l.countries, _country,
               (v)=>{ _country = v,
                 if (v?.code != null){
-                  _Dropdowns = CustomDropdownService.fetch("addressDetails?country_code=${v?.code}",(j) => Dropdowns.fromJson(j as Map<String, dynamic>))
+
+                  _onCountryChanged(v)
+
+
+
+                   }
                 }
 
-
-              }),
-          _DropdownDropdown('Cities', 'Select City',
+              ),
+          _Dropdown('Cities', 'Select City',
               l.cities, _city, (v) => _city = v),
 
           textField(context,'Address 1', 'address_1'),

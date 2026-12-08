@@ -5,10 +5,11 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'dart:convert';
 import 'data.dart'; // AppColors
-//import 'lookups.dart'; // LookupItem, Lookups, LookupService (shared with the other screens)
+//import 'dropdowns.dart'; // DropdownItem, Dropdowns, DropdownService (shared with the other screens)
 
 // constructor: required this.relationships,
 // fromJson:    relationships: _list(j['relationships']),
@@ -16,13 +17,13 @@ import 'data.dart'; // AppColors
 /// independently and keeps its text when another entry is removed.
 /// 
 ///
-class LookupItem {
+class DropdownItem {
   final String code;
   final String name;
-  const LookupItem({required this.code, required this.name});
+  const DropdownItem({required this.code, required this.name});
 
   // Adjust the keys to match your API response.
-  factory LookupItem.fromJson(Map<String, dynamic> j) => LookupItem(
+  factory DropdownItem.fromJson(Map<String, dynamic> j) => DropdownItem(
         code: j['code'].toString(),
         name: j['name'].toString(),
       );
@@ -32,7 +33,7 @@ class LookupItem {
   String toString() => name;
 
   @override
-  bool operator ==(Object other) => other is LookupItem && other.code == code;
+  bool operator ==(Object other) => other is DropdownItem && other.code == code;
 
   @override
   int get hashCode => code.hashCode;
@@ -40,7 +41,7 @@ class LookupItem {
 class _KinEntry {
   final int id;
   final formKey = GlobalKey<FormBuilderState>();
-  LookupItem? relationship;
+  DropdownItem? relationship;
   _KinEntry(this.id);
 
   bool get hasData =>
@@ -50,14 +51,14 @@ class _KinEntry {
           false);
 }
 
-class Lookups {
-  final List<LookupItem> titles;
-  final List<LookupItem> categories;
-  final List<LookupItem> customerTypes;
-  final List<LookupItem> maritalStatuses;
-  final List<LookupItem> relationships;
+class Dropdowns {
+  final List<DropdownItem> titles;
+  final List<DropdownItem> categories;
+  final List<DropdownItem> customerTypes;
+  final List<DropdownItem> maritalStatuses;
+  final List<DropdownItem> relationships;
 
-  const Lookups({
+  const Dropdowns({
     required this.titles,
     required this.categories,
     required this.customerTypes,
@@ -65,12 +66,12 @@ class Lookups {
     required this.relationships,
   });
 
-  static List<LookupItem> _list(dynamic raw) => (raw as List)
-      .map((e) => LookupItem.fromJson(e as Map<String, dynamic>))
+  static List<DropdownItem> _list(dynamic raw) => (raw as List)
+      .map((e) => DropdownItem.fromJson(e as Map<String, dynamic>))
       .toList();
 
   // Adjust the keys to match your API response.
-  factory Lookups.fromJson(Map<String, dynamic> j) => Lookups(
+  factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
         titles: _list(j['titles']),
         categories: _list(j['categories']),
         customerTypes: _list(j['customerTypes']),
@@ -79,20 +80,6 @@ class Lookups {
       );
 }
 
-// ───────────── service ─────────────
-class LookupService {
-  static const _url = 'http://10.0.2.2:8080/los/api/v1/auth/relationships';
-
-  static Future<Lookups> fetch() async {
-    final res = await http
-        .get(Uri.parse(_url))
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) {
-      throw Exception('Failed to load lookups (${res.statusCode})');
-    }
-    return Lookups.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
-  }
-}
 
 class AMLInfoUI extends StatefulWidget {
   const AMLInfoUI({super.key});
@@ -105,18 +92,31 @@ class AMLInfoState extends State<AMLInfoUI> {
   static const _maxEntries = 5;
   bool ispoliticallyExposed = false;
 
-  late Future<Lookups> _lookups;
+  late Future<Dropdowns> _dropdowns;
   final List<_KinEntry> _entries = [];
   int _nextId = 0;
 
+  void _retry() {
+    setState(() {
+
+      _dropdowns = CustomDropdownService.fetch<Dropdowns>(
+        'amlinfo',
+            (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
+        // encoded for you
+      );
+    });
+  }
   @override
   void initState() {
     super.initState();
-    _lookups = LookupService.fetch();
+    _dropdowns = CustomDropdownService.fetch<Dropdowns>(
+      'amlinfo',
+          (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
+      // encoded for you
+    );
     _entries.add(_KinEntry(_nextId++)); // start with one entry
   }
 
-  void _retry() => setState(() => _lookups = LookupService.fetch());
 
   /// Call from the parent's Next/Submit button via a GlobalKey.
   /// Returns one map per AML Info, or null if any entry is invalid.
@@ -187,8 +187,8 @@ class AMLInfoState extends State<AMLInfoUI> {
   // ───────────── build ─────────────
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Lookups>(
-      future: _lookups,
+    return FutureBuilder<Dropdowns>(
+      future: _dropdowns,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(
@@ -223,7 +223,7 @@ class AMLInfoState extends State<AMLInfoUI> {
     );
   }
 
-  Widget _body(Lookups l) {
+  Widget _body(Dropdowns l) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -244,7 +244,7 @@ class AMLInfoState extends State<AMLInfoUI> {
     );
   }
 
-  Widget _entryCard(_KinEntry entry, int index, Lookups l) {
+  Widget _entryCard(_KinEntry entry, int index, Dropdowns l) {
     return /*Container(
       // ValueKey keeps each card's state attached to its entry when others are removed.
       key: ValueKey(entry.id),
@@ -286,14 +286,14 @@ class AMLInfoState extends State<AMLInfoUI> {
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
             
-            _lookupDropdown(
+            _dropdownDropdown(
               'AML Service',
               'Select AML Service',
               l.relationships,
               entry.relationship,
               (v) => entry.relationship = v,
             ),
-            _lookupDropdown(
+            _dropdownDropdown(
               'Business Activity',
               'Select Business Activity',
               l.relationships,
@@ -321,12 +321,12 @@ class AMLInfoState extends State<AMLInfoUI> {
   }
 
   // ───────────── helpers ─────────────
-  Widget _lookupDropdown(
+  Widget _dropdownDropdown(
     String label,
     String hint,
-    List<LookupItem> items,
-    LookupItem? selected,
-    void Function(LookupItem?) assign, {
+    List<DropdownItem> items,
+    DropdownItem? selected,
+    void Function(DropdownItem?) assign, {
     bool required = true,
   }) {
     return Padding(
@@ -336,7 +336,7 @@ class AMLInfoState extends State<AMLInfoUI> {
         children: [
           _label(label, required: required),
           const SizedBox(height: 8),
-          CustomDropdown<LookupItem>(
+          CustomDropdown<DropdownItem>(
             hintText: items.isEmpty ? 'No options available' : hint,
             items: items,
             initialItem: selected,
