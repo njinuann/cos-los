@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'data.dart'; // AppColors
 
@@ -161,14 +162,14 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _dropdownDropdown('Bank Branch', 'Select Bank Branch', l.titles, _title,
-              (v) => _title = v),
-          _dropdownDropdown('Relationship Officer', 'Select Relationship officer',
-              l.categories, _category, (v) => _category = v),
-          _dropdownDropdown('Opening Reason', 'Select Opening Reason',
+          FormDropdown("Branch", 'Bank Branch', 'Select Bank Branch', l.titles, codeOf: (i) => i.code),
+          FormDropdown("RelationshipOfficer", 'Relationship Officer', 'Select Relationship Officer', l.categories, codeOf: (i) => i.code),
+          FormDropdown("OpeningReason", 'Opening Reason', 'Select Opening Reason', l.customerTypes, codeOf: (i) => i.code),
+          FormDropdown("MarkettingCampaign", 'Marketting Campaign', 'Select Marketting Campaign', l.maritalStatuses, codeOf: (i) => i.code),
+          /*_dropdownDropdown('Opening Reason', 'Select Opening Reason',
               l.customerTypes, _customerType, (v) => _customerType = v),
           _dropdownDropdown('Marketting Campaign', 'Select Marketting Campaign',
-              l.maritalStatuses, _marital, (v) => _marital = v),
+              l.maritalStatuses, _marital, (v) => _marital = v),*/
 
         ],
       ),

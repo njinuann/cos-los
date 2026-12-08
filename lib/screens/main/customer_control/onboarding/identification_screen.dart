@@ -142,142 +142,18 @@ class IdentificationScreenState extends State<IdentificationScreenUI> implements
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //const SizedBox(height: 24),
-          _DropdownDropdown('Identification Type', 'Select Identification Type', l.idTypes, _idTypes,
-              (v) => _idTypes = v),
+          /*_DropdownDropdown('Identification Type', 'Select Identification Type', l.idTypes, _idTypes,
+              (v) => _idTypes = v),*/
+          
+          FormDropdown("Id Type", "Identification Type", "Select Identification Type", l.idTypes, codeOf: (i)=>i.code),
           textField(context,'ID Number', 'id_no'),
           //const SizedBox(height: 24),
           coolLabel("Pick ID Issue Date"),
          formDate(globalFormKey, 'issueDate', 'Date'),
-           
-                
-          /*TextFormField(
-                  controller: _issueDateController,
-                  readOnly: true, // Prevents keyboard from opening
-                  style: TextStyle(color: Colors.black),
-                  decoration: const InputDecoration(
-                    labelText: 'Date',
-                    suffixIcon: Icon(Icons.calendar_today),
-                    labelStyle: TextStyle(color: const Color.fromARGB(255, 0, 0, 0), fontSize: 19)
-                  ),
-                  onTap: () async {
-                    final DateTime? picked = await showDatePicker(
-                      context: context,
-                      
-                      //barrierColor: Colors.black,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            datePickerTheme: DatePickerThemeData(
-                              backgroundColor: Colors.indigo.shade50, // Popup background color
-                              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                                if (states.contains(WidgetState.selected)) {
-                                  return Colors.indigo; // Your selected date circle color
-                                }
-                                return null; // Default for unselected days
-                              }),
-                              todayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                                if (states.contains(WidgetState.selected)) {
-                                  return const Color.fromARGB(255, 255, 0, 0); // Text color when today is selected
-                                }
-                                return Colors.indigo.shade900; // Text color when today is NOT selected
-                              }),
-                              headerBackgroundColor: Colors.indigo, // Top header background
-                              headerForegroundColor: Colors.white,
-                              confirmButtonStyle: TextButton.styleFrom(backgroundColor: Colors.indigo,
-                              foregroundColor: Colors.white),
-                              cancelButtonStyle: TextButton.styleFrom(backgroundColor: const Color.fromARGB(255, 0, 0, 0),
-                              foregroundColor: Colors.white)
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
-                    );
-                    if (picked != null) {
-                      setState(() {
-                        // Formats as YYYY-MM-DD (same output as DateTimePicker)
-                        print("Date Controller: ${picked.toIso8601String()}");
-                        _issueDateController.text = picked.toIso8601String().split('T').first;
-                      });
-                    }
-                  },
-                  validator: (val) {
-                    if (val == null || val.isEmpty) {
-                      return 'Please select a date';
-                    }
-                    return null;
-                  },
-                  onSaved: (val) => debugPrint(val),
-                )*/
-          const SizedBox(height: 24),
-          coolLabel("Pick ID Expiry Date"),
-          formDate(globalFormKey, 'expiryDate', 'Expiry date', required: false),
-          /*TextFormField(
-                  controller: _expiryDateController,
-                  readOnly: true, // Prevents keyboard from opening
-                  style: TextStyle(color: Colors.black),
-                  decoration: const InputDecoration(
-                    labelText: 'Date',
-                    suffixIcon: Icon(Icons.calendar_today),
-                    labelStyle: TextStyle(color: const Color.fromARGB(255, 0, 0, 0), fontSize: 19)
-                  ),
-                  onTap: () async {
-                    final DateTime? picked = await showDatePicker(
-                      context: context,
-                      
-                      //barrierColor: Colors.black,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            datePickerTheme: DatePickerThemeData(
-                              backgroundColor: Colors.indigo.shade50, // Popup background color
-                              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                                if (states.contains(WidgetState.selected)) {
-                                  return Colors.indigo; // Your selected date circle color
-                                }
-                                return null; // Default for unselected days
-                              }),
-                              todayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                                if (states.contains(WidgetState.selected)) {
-                                  return const Color.fromARGB(255, 255, 0, 0); // Text color when today is selected
-                                }
-                                return Colors.indigo.shade900; // Text color when today is NOT selected
-                              }),
-                              headerBackgroundColor: Colors.indigo, // Top header background
-                              headerForegroundColor: Colors.white,
-                              confirmButtonStyle: TextButton.styleFrom(backgroundColor: Colors.indigo,
-                              foregroundColor: Colors.white),
-                              cancelButtonStyle: TextButton.styleFrom(backgroundColor: const Color.fromARGB(255, 0, 0, 0),
-                              foregroundColor: Colors.white)
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
-                    );
-                    if (picked != null) {
-                      setState(() {
-                        // Formats as YYYY-MM-DD (same output as DateTimePicker)
-                        print("Date Controller: ${picked.toIso8601String()}");
-                        _expiryDateController.text = picked.toIso8601String().split('T').first;
-                      });
-                    }
-                  },
-                  validator: (val) {
-                    if (val == null || val.isEmpty) {
-                      return 'Please select a date';
-                    }
-                    return null;
-                  },
-                  onSaved: (val) => debugPrint(val),
-                ),*/
-         // _textField(context,'Surname', 'surname'),'
+       
+         const SizedBox(height: 24),
+         coolLabel("Pick ID Expiry Date"),
+         formDate(globalFormKey, 'expiryDate', 'Expiry date', required: false),
          formImage(context, 'Identification Front', 'Identification Front'),
          const SizedBox(height: 24),
          formImage(context, 'Identification Back', 'Identification Back'),
