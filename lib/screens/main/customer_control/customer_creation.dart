@@ -54,10 +54,22 @@ late final List<GlobalKey<State>> _stepKeys = [
   imagesKey, nextOfKinKey, collateralKey, amlKey, customKey,
 ];
 abstract class StepFormState {
-  GlobalKey<FormBuilderState> get formKey;
+  GlobalKey<FormBuilderState> get globalFormKey;
 }
 const int totalForms = 9;
 final ValueNotifier<int> currentForm = ValueNotifier<int>(0);
+
+final _formKey = GlobalKey<FormState>();
+late PersonalDetailsUI personalDetailsUI;
+late AddressScreenUI addressScreenUI;
+late ContactInfoUI contactInfoUI;
+late IdentificationScreenUI identificationScreenUI;
+late BankingRelationshipInformationUI bankingRelationshipInformationUI;
+late UserImagesUI userImagesUI;
+late NextOfKinUI nextOfKinUI;
+late CollateralInfoUI collateralInfoUI;
+late AMLInfoUI amlInfoUI;
+late CustomInfoUI customInfoUI;
 
 const _stepNames = [
   'personalDetails', 'address', 'contactInfo', 'identification',
@@ -113,7 +125,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
       _permissions = permissions;
     });
   }
-
+  /*
   Future<void> initiateApp() async {
     try {
       await Future.wait([
@@ -128,13 +140,13 @@ class _CustomerScreenState extends State<CustomerScreen> {
         });
       }
     }
-  }
+  }*/
 
   @override
   void initState() {
     super.initState();
     fetchUser();
-    initiateApp();
+    //initiateApp();
     CustomDropdownService.baseUrl = 'http://10.0.2.2:8080/los/api/v1/dropdowns';
     print("Using Custom Dropdown Service At: ${CustomDropdownService.baseUrl}");
   }
@@ -151,6 +163,34 @@ class _CustomerScreenState extends State<CustomerScreen> {
     return _permissions.contains(permission);
   }
 
+  void getALLValues(){
+    print("[MAGIK_LOG] GETTING ALL VALUES");
+
+    StepFormState? _stateAt(int i) => _stepKeys[i].currentState as StepFormState?;
+    final result = <String, dynamic>{};
+      for (var i = 0; i < _stepKeys.length; i++) {
+        
+        final form = _stateAt(i)?.globalFormKey.currentState;
+        print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.instantValue}");
+        // instantValue = current field values, no save() needed
+        result[_stepNames[i]] = form == null
+            ? <String, dynamic>{}
+            : Map<String, dynamic>.from(form.instantValue);
+      }
+    /// Values from every screen, one section per step.
+    /*Map<String, dynamic> collectAllValues() {
+      final result = <String, dynamic>{};
+      for (var i = 0; i < _stepKeys.length; i++) {
+        final form = _stateAt(i)?.formKey.currentState;
+        print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.initialValue}");
+        // instantValue = current field values, no save() needed
+        result[_stepNames[i]] = form == null
+            ? <String, dynamic>{}
+            : Map<String, dynamic>.from(form.instantValue);
+      }
+      return result;
+    }*/
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -280,6 +320,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                           child:
                         FilledButton(
                           onPressed: ()=>{
+                            getALLValues(),
                             setState(() {
 
                               currentForm.value = currentForm.value>=totalForms?currentForm.value:currentForm.value+1;
@@ -350,52 +391,37 @@ class CustomerForm extends StatefulWidget{
 
 
 class _CustomerForm extends State<CustomerForm>{
-  final _formKey = GlobalKey<FormState>();
-  late PersonalDetailsUI personalDetailsUI;
-  late AddressScreenUI addressScreenUI;
-  late ContactInfoUI contactInfoUI;
-  late IdentificationScreenUI identificationScreenUI;
-  late BankingRelationshipInformationUI bankingRelationshipInformationUI;
-  late UserImagesUI userImagesUI;
-  late NextOfKinUI nextOfKinUI;
-  late CollateralInfoUI collateralInfoUI;
-  late AMLInfoUI amlInfoUI;
-  late CustomInfoUI customInfoUI;
+  
 
   @override
-void initState() {
-  super.initState();
+  void initState() {
+    super.initState();
+    /*
+    personalDetailsUI = PersonalDetailsUI();
 
-  personalDetailsUI = PersonalDetailsUI();
+    addressScreenUI = AddressScreenUI();
+    contactInfoUI = ContactInfoUI();
+    identificationScreenUI = IdentificationScreenUI();
+    bankingRelationshipInformationUI = BankingRelationshipInformationUI();
+    userImagesUI = UserImagesUI();
+    nextOfKinUI = NextOfKinUI();
+    collateralInfoUI = CollateralInfoUI();
+    amlInfoUI = AMLInfoUI();
+    customInfoUI = CustomInfoUI();*/
 
-  addressScreenUI = AddressScreenUI();
-  contactInfoUI = ContactInfoUI();
-  identificationScreenUI = IdentificationScreenUI();
-  bankingRelationshipInformationUI = BankingRelationshipInformationUI();
-  userImagesUI = UserImagesUI();
-  nextOfKinUI = NextOfKinUI();
-  collateralInfoUI = CollateralInfoUI();
-  amlInfoUI = AMLInfoUI();
-  customInfoUI = CustomInfoUI();
-}
-
-  void getALlValues(){
-    StepFormState? _stateAt(int i) => _stepKeys[i].currentState as StepFormState?;
-
-    /// Values from every screen, one section per step.
-    Map<String, dynamic> collectAllValues() {
-      final result = <String, dynamic>{};
-      for (var i = 0; i < _stepKeys.length; i++) {
-        final form = _stateAt(i)?.formKey.currentState;
-        print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.initialValue}");
-        // instantValue = current field values, no save() needed
-        result[_stepNames[i]] = form == null
-            ? <String, dynamic>{}
-            : Map<String, dynamic>.from(form.instantValue);
-      }
-      return result;
-    }
+    personalDetailsUI = PersonalDetailsUI(key: personalKey);
+    addressScreenUI = AddressScreenUI(key: addressKey);
+    contactInfoUI = ContactInfoUI(key: contactKey);
+    identificationScreenUI = IdentificationScreenUI(key: identificationKey);
+    bankingRelationshipInformationUI = BankingRelationshipInformationUI(key: bankingKey);
+    userImagesUI = UserImagesUI(key: imagesKey);
+    nextOfKinUI = NextOfKinUI(key: nextOfKinKey);
+    collateralInfoUI = CollateralInfoUI(key: collateralKey);
+    amlInfoUI = AMLInfoUI(key: amlKey);
+    customInfoUI = CustomInfoUI(key: customKey);
   }
+
+  
   @override
   Widget build(BuildContext context) {
     return  

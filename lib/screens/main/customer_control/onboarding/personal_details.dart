@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
@@ -72,9 +73,14 @@ class PersonalDetailsUI extends StatefulWidget {
   State<PersonalDetailsUI> createState() => PersonalDetailsState();
 }
 
-class PersonalDetailsState extends State<PersonalDetailsUI> {
+class PersonalDetailsState extends State<PersonalDetailsUI> implements StepFormState{
 
-  final globalFormkey = GlobalKey<FormBuilderState>();
+
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+
+
   late Future<Dropdowns> _Dropdowns;
 
   // Selected dropdown values (send item.code to your backend).
@@ -90,10 +96,10 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {
-    final ok = globalFormkey.currentState?.saveAndValidate() ?? false;
+    final ok = globalFormKey.currentState?.saveAndValidate() ?? false;
     if (!ok) return null;
     return {
-      ...globalFormkey.currentState!.value,
+      ...globalFormKey.currentState!.value,
       'title': _title?.code,
       'category': _category?.code,
       'customer_type': _customerType?.code,
@@ -142,7 +148,7 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
 
   Widget _form(Dropdowns l) {
     return FormBuilder(
-      key: globalFormkey,
+      key: globalFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -182,6 +188,7 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
           _label(label, required: required),
           const SizedBox(height: 8),
           CustomDropdown<DropdownItem>(
+            key: globalFormKey,
             hintText: items.isEmpty ? 'No options available' : hint,
             items: items,
             initialItem: selected,
@@ -247,4 +254,6 @@ class PersonalDetailsState extends State<PersonalDetailsUI> {
       ),
     );
   }
+
+
 }
