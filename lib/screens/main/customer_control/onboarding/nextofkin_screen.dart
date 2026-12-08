@@ -5,6 +5,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'dart:convert';
@@ -40,9 +41,9 @@ class DropdownItem {
 }
 class _KinEntry {
   final int id;
-  final formKey = GlobalKey<FormBuilderState>();
+  final formKey;// = GlobalKey<FormBuilderState>();
   DropdownItem? relationship;
-  _KinEntry(this.id);
+  _KinEntry(this.id,this.formKey);
 
   bool get hasData =>
       relationship != null ||
@@ -89,7 +90,11 @@ class NextOfKinUI extends StatefulWidget {
   State<NextOfKinUI> createState() => NextOfKinState();
 }
 
-class NextOfKinState extends State<NextOfKinUI> {
+class NextOfKinState extends State<NextOfKinUI> implements StepFormState{
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+
   static const _maxEntries = 5;
 
   late Future<Dropdowns> _dropdowns;
@@ -100,7 +105,7 @@ class NextOfKinState extends State<NextOfKinUI> {
   void initState() {
     super.initState();
     _dropdowns = CustomDropdownService.fetch<Dropdowns>("nextofkin",(j) => Dropdowns.fromJson(j as Map<String, dynamic>));
-    _entries.add(_KinEntry(_nextId++)); // start with one entry
+    _entries.add(_KinEntry(_nextId++,globalFormKey)); // start with one entry
   }
 
   void _retry() {
@@ -153,7 +158,7 @@ class NextOfKinState extends State<NextOfKinUI> {
       );
       return;
     }
-    setState(() => _entries.add(_KinEntry(_nextId++)));
+    setState(() => _entries.add(_KinEntry(_nextId++,globalFormKey)));
   }
 
   Future<void> _remove(_KinEntry entry) async {

@@ -1,6 +1,8 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 import 'dart:convert';
 
 import 'data.dart';
@@ -62,8 +64,12 @@ class AddressScreenUI extends StatefulWidget {
   State<AddressScreenUI> createState() => AddressScreenState();
 }
 
-class AddressScreenState extends State<AddressScreenUI> {
-  final _formKey = GlobalKey<FormState>();
+class AddressScreenState extends State<AddressScreenUI> implements StepFormState{
+
+  @override
+  //final globalFormKey = GlobalKey<FormState>();
+  final globalFormKey = GlobalKey<FormBuilderState>();
+  
   late Future<Dropdowns>? _Dropdowns;
 
   final _postalCode = TextEditingController();
@@ -101,7 +107,7 @@ class AddressScreenState extends State<AddressScreenUI> {
   }
 
   void _continue() {
-    if (_formKey.currentState!.validate()) {
+    if (globalFormKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Address saved. Continuing to step 5…')),
       );
@@ -162,12 +168,12 @@ class AddressScreenState extends State<AddressScreenUI> {
 
   Widget _form(BuildContext context, Dropdowns l) {
     return FormBuilder(
-      key: _formKey,
+      key: globalFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //const SizedBox(height: 24),
-          _Dropdown('Country of Residence', 'Select Country', l.countries, _country,
+          /*_Dropdown('Country of Residence', 'Select Country', l.countries, _country,
               (v)=>{ _country = v,
                 if (v?.code != null){
 
@@ -180,8 +186,9 @@ class AddressScreenState extends State<AddressScreenUI> {
 
               ),
           _Dropdown('Cities', 'Select City',
-              l.cities, _city, (v) => _city = v),
-
+              l.cities, _city, (v) => _city = v),*/
+          FormDropdown("country", 'Country of Residence', 'Select Country', l.countries, codeOf: (i) => i.code),
+          FormDropdown("cities", 'Cities', 'Select City', l.cities, codeOf: (i) => i.code),
           textField(context,'Address 1', 'address_1'),
         textField(context,'Address 2', 'address_2', required: false),
          // _textField(context,'Surname', 'surname'),

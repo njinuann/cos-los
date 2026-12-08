@@ -1,6 +1,7 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'data.dart';
@@ -34,8 +35,11 @@ class IdentificationScreenUI extends StatefulWidget {
   State<IdentificationScreenUI> createState() => IdentificationScreenState();
 }
 
-class IdentificationScreenState extends State<IdentificationScreenUI> {
-  final _formKey = GlobalKey<FormState>();
+class IdentificationScreenState extends State<IdentificationScreenUI> implements StepFormState{
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+
   final TextEditingController _issueDateController = TextEditingController();
   final TextEditingController _expiryDateController = TextEditingController();
   late Future<Dropdowns> _Dropdowns;
@@ -81,7 +85,7 @@ class IdentificationScreenState extends State<IdentificationScreenUI> {
   }
 
   void _continue() {
-    if (_formKey.currentState!.validate()) {
+    if (globalFormKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Identification saved. Continuing to step 5…')),
       );
@@ -130,7 +134,7 @@ class IdentificationScreenState extends State<IdentificationScreenUI> {
 
 
     return FormBuilder(
-      key: _formKey,
+      key:globalFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

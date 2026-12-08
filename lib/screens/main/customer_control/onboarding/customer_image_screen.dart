@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 
 import 'data.dart'; // AppColors
 
@@ -36,7 +38,11 @@ class UserImagesUI extends StatefulWidget {
   State<UserImagesUI> createState() => UserImagesState();
 }
 
-class UserImagesState extends State<UserImagesUI> {
+class UserImagesState extends State<UserImagesUI> implements StepFormState{
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+
   static const _maxBytes = 5 * 1024 * 1024; // 5 MB
 
   final _picker = ImagePicker();

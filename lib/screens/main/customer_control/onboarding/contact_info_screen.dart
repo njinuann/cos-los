@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import '../../../../helpers/cool_widgets.dart';
 
 import 'data.dart'; // AppColors
@@ -85,8 +86,11 @@ class ContactInfoUI extends StatefulWidget {
   State<ContactInfoUI> createState() => ContactInfoState();
 }
 
-class ContactInfoState extends State<ContactInfoUI> {
-  final _formKey = GlobalKey<FormBuilderState>();
+class ContactInfoState extends State<ContactInfoUI> implements StepFormState{
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+  //final globalFormKey = GlobalKey<FormBuilderState>();
   late Future<Lookups> _lookups;
 
   // Selected dropdown values (send item.code to your backend).
@@ -102,10 +106,10 @@ class ContactInfoState extends State<ContactInfoUI> {
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {
-    final ok = _formKey.currentState?.saveAndValidate() ?? false;
+    final ok = globalFormKey.currentState?.saveAndValidate() ?? false;
     if (!ok) return null;
     return {
-      ..._formKey.currentState!.value,
+      ...globalFormKey.currentState!.value,
       'title': _title?.code,
       'category': _category?.code,
       'customer_type': _customerType?.code,
@@ -133,7 +137,7 @@ class ContactInfoState extends State<ContactInfoUI> {
         ),
         const Divider(height: 24, color: AppColors.blueLight, thickness: 1.5),
     FormBuilder(
-      key: _formKey,
+      key: globalFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

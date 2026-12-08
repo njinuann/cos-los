@@ -9,6 +9,7 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/address_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 
 import 'data.dart'; // AppColors
@@ -153,16 +154,13 @@ class PersonalDetailsState extends State<PersonalDetailsUI> implements StepFormS
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _DropdownDropdown('Title', 'Select Customer Title', l.titles, _title,
-              (v) => _title = v),
-          _DropdownDropdown('Customer Category', 'Select Customer Category',
-              l.categories, _category, (v) => _category = v),
-          _DropdownDropdown('Customer Type Id', 'Select Customer Type',
-              l.customerTypes, _customerType, (v) => _customerType = v),
-          _DropdownDropdown('Marital Status', 'Select Marital Status',
-              l.maritalStatuses, _marital, (v) => _marital = v),
-          _DropdownDropdown('Customer Gender', 'Select Customer Gender',
-              l.genders, _gender, (v) => _gender = v),
+          
+          FormDropdown<DropdownItem>('title', 'Title', 'Select title', l.titles,codeOf: (i) => i.code),
+          FormDropdown<DropdownItem>('category', 'Category', 'Select Category', l.categories,codeOf: (i) => i.code),
+          FormDropdown<DropdownItem>('typeId', 'Customer Type Id', 'Select Customer Type', l.customerTypes,codeOf: (i) => i.code),
+          FormDropdown<DropdownItem>('maritalStatus', 'Marital Status', 'Select Marital Status', l.maritalStatuses,codeOf: (i) => i.code),
+          FormDropdown<DropdownItem>('gender', 'Gender', 'Select Gender', l.genders,codeOf: (i) => i.code),
+          
           _textField('First Name', 'first_name'),
           _textField('Middle Name', 'middle_name', required: false),
           _textField('Surname', 'surname'),
@@ -171,44 +169,7 @@ class PersonalDetailsState extends State<PersonalDetailsUI> implements StepFormS
     );
   }
 
-  // ───────────── helpers ─────────────
-  Widget _DropdownDropdown(
-    String label,
-    String hint,
-    List<DropdownItem> items,
-    DropdownItem? selected,
-    void Function(DropdownItem?) assign, {
-    bool required = true,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _label(label, required: required),
-          const SizedBox(height: 8),
-          CustomDropdown<DropdownItem>(
-            key: globalFormKey,
-            hintText: items.isEmpty ? 'No options available' : hint,
-            items: items,
-            initialItem: selected,
-            enabled: items.isNotEmpty,
-            validateOnChange: true,
-            validator: (v) => (required && v == null) ? 'Required' : null,
-            decoration: CustomDropdownDecoration(
-              closedBorder: Border.all(
-                color: const Color.fromRGBO(0, 0, 235, 0.11),
-                width: 1.0,
-              ),
-              closedBorderRadius: BorderRadius.circular(8.0),
-              headerStyle: const TextStyle(fontWeight: FontWeight.normal),
-            ),
-            onChanged: (v) => assign(v), // no setState needed
-          ),
-        ],
-      ),
-    );
-  }
+  
 
   Widget _textField(String label, String name, {bool required = true}) {
     return Padding(

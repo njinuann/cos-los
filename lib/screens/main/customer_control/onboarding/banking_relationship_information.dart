@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'data.dart'; // AppColors
@@ -72,8 +73,12 @@ class BankingRelationshipInformationUI extends StatefulWidget {
   State<BankingRelationshipInformationUI> createState() => BankingRelationshipInformationState();
 }
 
-class BankingRelationshipInformationState extends State<BankingRelationshipInformationUI> {
-  final _formKey = GlobalKey<FormBuilderState>();
+class BankingRelationshipInformationState extends State<BankingRelationshipInformationUI> implements StepFormState{
+  //final globalFormKey = GlobalKey<FormBuilderState>();
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+  
   late Future<Dropdowns> _dropdowns;
 
   // Selected dropdown values (send item.code to your backend).
@@ -99,10 +104,10 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
 
   /// Call from the parent's "Next"/"Submit" button via a GlobalKey.
   Map<String, dynamic>? validateAndGetValues() {
-    final ok = _formKey.currentState?.saveAndValidate() ?? false;
+    final ok = globalFormKey.currentState?.saveAndValidate() ?? false;
     if (!ok) return null;
     return {
-      ..._formKey.currentState!.value,
+      ...globalFormKey.currentState!.value,
       'title': _title?.code,
       'category': _category?.code,
       'customer_type': _customerType?.code,
@@ -151,7 +156,7 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
 
   Widget _form(Dropdowns l) {
     return FormBuilder(
-      key: _formKey,
+      key: globalFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

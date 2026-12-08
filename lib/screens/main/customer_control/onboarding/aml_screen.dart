@@ -5,6 +5,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'dart:convert';
@@ -88,7 +89,11 @@ class AMLInfoUI extends StatefulWidget {
   State<AMLInfoUI> createState() => AMLInfoState();
 }
 
-class AMLInfoState extends State<AMLInfoUI> {
+class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
+
+  @override
+  final globalFormKey = GlobalKey<FormBuilderState>();
+
   static const _maxEntries = 5;
   bool ispoliticallyExposed = false;
 

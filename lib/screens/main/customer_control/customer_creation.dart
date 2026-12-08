@@ -167,15 +167,15 @@ class _CustomerScreenState extends State<CustomerScreen> {
     print("[MAGIK_LOG] GETTING ALL VALUES");
 
     StepFormState? _stateAt(int i) => _stepKeys[i].currentState as StepFormState?;
-    final result = <String, dynamic>{};
+    //final result = <String, dynamic>{};
       for (var i = 0; i < _stepKeys.length; i++) {
         
         final form = _stateAt(i)?.globalFormKey.currentState;
         print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.instantValue}");
         // instantValue = current field values, no save() needed
-        result[_stepNames[i]] = form == null
+        /*result[_stepNames[i]] = form == null
             ? <String, dynamic>{}
-            : Map<String, dynamic>.from(form.instantValue);
+            : Map<String, dynamic>.from(form.instantValue);*/
       }
     /// Values from every screen, one section per step.
     /*Map<String, dynamic> collectAllValues() {
@@ -453,7 +453,7 @@ class _CustomerForm extends State<CustomerForm>{
                     
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                      child: Form(key: _formKey, child: getScreen(currentForm.value)),
+                      child: Form(key: _formKey, child: getScreen()),
                     ),
                     
                   ],
@@ -467,8 +467,25 @@ class _CustomerForm extends State<CustomerForm>{
             );
   }
 
-  Widget getScreen(int screenIndex){
-    print("[MAGIK]Getting screen ${screenIndex}");
+  Widget getScreen(){
+    print("[MAGIK]Getting screen at: ${currentForm.value}");
+    
+    return IndexedStack(
+        index: currentForm.value,
+        children: [
+          personalDetailsUI,
+          addressScreenUI,
+          contactInfoUI,
+          identificationScreenUI,
+          bankingRelationshipInformationUI,
+          userImagesUI,
+          nextOfKinUI,
+          collateralInfoUI,
+          amlInfoUI,
+          customInfoUI,
+        ],
+      );
+      /*
     switch (screenIndex) {
         case 0:
           return personalDetailsUI;
@@ -492,7 +509,7 @@ class _CustomerForm extends State<CustomerForm>{
           return customInfoUI;
         default:
           return const SizedBox.shrink();
-    }
+    }*/
   }
 
 

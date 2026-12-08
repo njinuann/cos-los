@@ -5,6 +5,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
+import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 
 import 'dart:convert';
@@ -88,7 +89,12 @@ class CustomInfoUI extends StatefulWidget {
   State<CustomInfoUI> createState() => CustomInfoState();
 }
 
-class CustomInfoState extends State<CustomInfoUI> {
+class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
+
+  @override
+  
+  final globalFormKey = GlobalKey<FormBuilderState>();
+
   static const _maxEntries = 5;
   bool ispoliticallyExposed = false;
 
