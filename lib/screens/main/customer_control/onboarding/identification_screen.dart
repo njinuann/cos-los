@@ -1,8 +1,11 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:intl/intl.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'data.dart';
 import '../../../../helpers/cool_widgets.dart';
@@ -138,13 +141,16 @@ class IdentificationScreenState extends State<IdentificationScreenUI> implements
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
+          //const SizedBox(height: 24),
           _DropdownDropdown('Identification Type', 'Select Identification Type', l.idTypes, _idTypes,
               (v) => _idTypes = v),
           textField(context,'ID Number', 'id_no'),
-          const SizedBox(height: 24),
+          //const SizedBox(height: 24),
           coolLabel("Pick ID Issue Date"),
-          TextFormField(
+         formDate(globalFormKey, 'issueDate', 'Date'),
+           
+                
+          /*TextFormField(
                   controller: _issueDateController,
                   readOnly: true, // Prevents keyboard from opening
                   style: TextStyle(color: Colors.black),
@@ -205,10 +211,11 @@ class IdentificationScreenState extends State<IdentificationScreenUI> implements
                     return null;
                   },
                   onSaved: (val) => debugPrint(val),
-                ),
+                )*/
           const SizedBox(height: 24),
           coolLabel("Pick ID Expiry Date"),
-          TextFormField(
+          formDate(globalFormKey, 'expiryDate', 'Expiry date', required: false),
+          /*TextFormField(
                   controller: _expiryDateController,
                   readOnly: true, // Prevents keyboard from opening
                   style: TextStyle(color: Colors.black),
@@ -269,9 +276,11 @@ class IdentificationScreenState extends State<IdentificationScreenUI> implements
                     return null;
                   },
                   onSaved: (val) => debugPrint(val),
-                ),
+                ),*/
          // _textField(context,'Surname', 'surname'),'
+         formImage(context, 'Identification Front', 'Identification Front'),
          const SizedBox(height: 24),
+         formImage(context, 'Identification Back', 'Identification Back'),
          const SizedBox(height: 24),
         ],
       ),
