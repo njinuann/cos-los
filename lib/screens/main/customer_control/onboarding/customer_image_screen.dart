@@ -142,16 +142,16 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
           const SizedBox(height: 24),
           _imageField(
             fieldKey: _passportKey,
-            label: 'Passport Photo',
+            label: 'Customer Passport Photo',
             helper: 'Clear, front-facing photo with a plain background',
-            errorText: 'Please add a passport photo',
+            errorText: 'Please add a customer\'s passport photo',
           ),
           const SizedBox(height: 24),
           _imageField(
             fieldKey: _idKey,
-            label: 'ID Document Photo',
-            helper: 'All four corners visible and text readable',
-            errorText: 'Please add a photo of your ID',
+            label: 'Customer Signature',
+            helper: 'The signature',
+            errorText: 'Please add the customer\'s Signature',
           ),
           if (_uploading) ...[
             const SizedBox(height: 24),

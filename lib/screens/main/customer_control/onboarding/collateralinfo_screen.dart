@@ -7,17 +7,11 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'dart:convert';
-import 'data.dart'; // AppColors
-//import 'dropdowns.dart'; // DropdownItem, Dropdowns, DropdownService (shared with the other screens)
+import 'data.dart';
 
-// constructor: required this.relationships,
-// fromJson:    relationships: _list(j['relationships']),
-/// One next-of-collateral card. Each entry owns its own form key, so it validates
-/// independently and keeps its text when another entry is removed.
-/// 
-///
 class DropdownItem {
   final String code;
   final String name;
@@ -39,6 +33,7 @@ class DropdownItem {
   @override
   int get hashCode => code.hashCode;
 }
+
 class _CollateralEntry {
   final int id;
   final formKey = GlobalKey<FormBuilderState>();
@@ -53,18 +48,14 @@ class _CollateralEntry {
 }
 
 class Dropdowns {
-  final List<DropdownItem> titles;
-  final List<DropdownItem> categories;
-  final List<DropdownItem> customerTypes;
-  final List<DropdownItem> maritalStatuses;
-  final List<DropdownItem> relationships;
+  final List<DropdownItem> collateralTypeCode;
+  
+  final List<DropdownItem> collateralCurrency;
+  
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
-    required this.relationships,
+    required this.collateralTypeCode,
+    required this.collateralCurrency,
   });
 
   static List<DropdownItem> _list(dynamic raw) => (raw as List)
@@ -73,11 +64,9 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-        titles: _list(j['titles']),
-        categories: _list(j['categories']),
-        customerTypes: _list(j['customerTypes']),
-        maritalStatuses: _list(j['maritalStatuses']),
-        relationships: _list(j['relationships']),
+        collateralTypeCode: _list(j['collateralType']),
+        collateralCurrency: _list(j['collateralCurrency']),
+        
       );
 }
 
@@ -250,17 +239,7 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
   }
 
   Widget _entryCard(_CollateralEntry entry, int index, Dropdowns l) {
-    return /*Container(
-      // ValueKey keeps each card's state attached to its entry when others are removed.
-      key: ValueKey(entry.id),
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color.fromRGBO(0, 0, 235, 0.11)),
-      ),
-      child: */FormBuilder(
+    return FormBuilder(
         key: entry.formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,25 +270,29 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
             
-            _dropdownDropdown(
+            FormDropdown("collateralTypeCode", 'Collateral Type',
+              'Select Collateral Type',
+              l.collateralTypeCode,
+              codeOf: (i) => i.code,
+            ),
+            /*_dropdownDropdown(
               'Type Code',
               'Select Collateral Type',
               l.relationships,
               entry.relationship,
               (v) => entry.relationship = v,
-            ),
-             _textField('Collateral Description', 'first_name'),
-              _textField('Collateral Reference Number', 'first_name'),
-            _dropdownDropdown(
-              'Collateral Currency',
+            ),*/
+             _textField('Collateral Description', 'collateralDesc'),
+              _textField('Collateral Reference Number', 'collateralRef'),
+            
+            FormDropdown("collateralRef", 'Collateral Currency',
               'Select Collateral Currency',
-              l.relationships,
-              entry.relationship,
-              (v) => entry.relationship = v,
+              l.collateralCurrency,
+              codeOf: (i) => i.code,
             ),
-            _textField('Market Value', 'first_name'),
-            _textField('Forced value', 'middle_name', required: false),
-            _textField('Lending Percentage', 'surname'),
+            _textField('Market Value', 'marketValue'),
+            _textField('Forced value', 'forceValue', required: false),
+            _textField('Lending Percentage', 'lendingPercentage'),
           ],
         ),
       );

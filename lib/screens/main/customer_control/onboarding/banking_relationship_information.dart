@@ -36,18 +36,17 @@ class DropdownItem {
 }
 
 class Dropdowns {
-  final List<DropdownItem> titles;
-  final List<DropdownItem> categories;
-  final List<DropdownItem> customerTypes;
-  final List<DropdownItem> maritalStatuses;
-  final List<DropdownItem> genders;
+  final List<DropdownItem> branchCode;
+  final List<DropdownItem> relationshipOfficerId;
+  final List<DropdownItem> openingReasonId;
+  final List<DropdownItem> marketingCampaignRefId;
+  
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
-    required this.genders,
+    required this.branchCode,
+    required this.relationshipOfficerId,
+    required this.openingReasonId,
+    required this.marketingCampaignRefId,
   });
 
   static List<DropdownItem> _list(dynamic raw) => (raw as List)
@@ -56,14 +55,12 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-        titles: _list(j['titles']),
-        categories: _list(j['categories']),
-        customerTypes: _list(j['customerTypes']),
-        maritalStatuses: _list(j['maritalStatuses']),
-        genders: _list(j['genders']),
+        branchCode: _list(j['branches']),
+        relationshipOfficerId: _list(j['relationshipOfficers']),
+        openingReasonId: _list(j['openingReasons']),
+        marketingCampaignRefId: _list(j['marketingCampaigns']),
       );
 }
-
 
 
 // ───────────── UI ─────────────
@@ -162,14 +159,10 @@ class BankingRelationshipInformationState extends State<BankingRelationshipInfor
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          FormDropdown("Branch", 'Bank Branch', 'Select Bank Branch', l.titles, codeOf: (i) => i.code),
-          FormDropdown("RelationshipOfficer", 'Relationship Officer', 'Select Relationship Officer', l.categories, codeOf: (i) => i.code),
-          FormDropdown("OpeningReason", 'Opening Reason', 'Select Opening Reason', l.customerTypes, codeOf: (i) => i.code),
-          FormDropdown("MarkettingCampaign", 'Marketting Campaign', 'Select Marketting Campaign', l.maritalStatuses, codeOf: (i) => i.code),
-          /*_dropdownDropdown('Opening Reason', 'Select Opening Reason',
-              l.customerTypes, _customerType, (v) => _customerType = v),
-          _dropdownDropdown('Marketting Campaign', 'Select Marketting Campaign',
-              l.maritalStatuses, _marital, (v) => _marital = v),*/
+          FormDropdown("branchCode", 'Bank Branch', 'Select Bank Branch', l.branchCode, codeOf: (i) => i.code),
+          FormDropdown("relationshipOfficerId", 'Relationship Officer', 'Select Relationship Officer', l.relationshipOfficerId, codeOf: (i) => i.code),
+          FormDropdown("openingReason", 'Opening Reason', 'Select Opening Reason', l.openingReasonId, codeOf: (i) => i.code),
+          FormDropdown("markettingCampaignRefId", 'Marketting Campaign', 'Select Marketting Campaign', l.marketingCampaignRefId, codeOf: (i) => i.code),
 
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'dart:convert';
 import 'data.dart'; // AppColors
@@ -53,18 +54,13 @@ class _KinEntry {
 }
 
 class Dropdowns {
-  final List<DropdownItem> titles;
-  final List<DropdownItem> categories;
-  final List<DropdownItem> customerTypes;
-  final List<DropdownItem> maritalStatuses;
-  final List<DropdownItem> relationships;
+  final List<DropdownItem> amlServices;
+  final List<DropdownItem> businessActivities;
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
-    required this.relationships,
+    required this.amlServices,
+    required this.businessActivities,
+    
   });
 
   static List<DropdownItem> _list(dynamic raw) => (raw as List)
@@ -73,11 +69,8 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-        titles: _list(j['titles']),
-        categories: _list(j['categories']),
-        customerTypes: _list(j['customerTypes']),
-        maritalStatuses: _list(j['maritalStatuses']),
-        relationships: _list(j['relationships']),
+        amlServices: _list(j['amlServices']),
+        businessActivities: _list(j['businessActivities']),
       );
 }
 
@@ -291,20 +284,22 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
             
-            _dropdownDropdown(
+            FormDropdown("amlServiceId", 'AML Service', 'Select AML Service', l.amlServices, codeOf: (i) => i.code),
+            /*_dropdownDropdown(
               'AML Service',
               'Select AML Service',
               l.relationships,
               entry.relationship,
               (v) => entry.relationship = v,
-            ),
-            _dropdownDropdown(
+            ),*/
+            /*_dropdownDropdown(
               'Business Activity',
               'Select Business Activity',
               l.relationships,
               entry.relationship,
               (v) => entry.relationship = v,
-            ),
+            ),*/
+            FormDropdown("businessActivityId", 'Business Activity', 'Select Business Activity', l.businessActivities, codeOf: (i) => i.code),
             Row(
               children: [
                 Checkbox(value: ispoliticallyExposed, onChanged: (bool? newVal)=>{
@@ -317,7 +312,7 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
             ),
 
             
-            _textField('AML Reviewer Name', 'first_name'),
+            _textField('AML Reviewer Name', 'reviewerName'),
            
           ],
         ),

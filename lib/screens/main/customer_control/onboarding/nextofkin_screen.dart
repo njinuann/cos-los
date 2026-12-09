@@ -7,6 +7,7 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'dart:convert';
 import 'data.dart'; // AppColors
@@ -53,17 +54,9 @@ class _KinEntry {
 }
 
 class Dropdowns {
-  final List<DropdownItem> titles;
-  final List<DropdownItem> categories;
-  final List<DropdownItem> customerTypes;
-  final List<DropdownItem> maritalStatuses;
   final List<DropdownItem> relationships;
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
     required this.relationships,
   });
 
@@ -73,10 +66,7 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-        titles: _list(j['titles']),
-        categories: _list(j['categories']),
-        customerTypes: _list(j['customerTypes']),
-        maritalStatuses: _list(j['maritalStatuses']),
+
         relationships: _list(j['relationships']),
       );
 }
@@ -246,17 +236,7 @@ class NextOfKinState extends State<NextOfKinUI> implements StepFormState{
   }
 
   Widget _entryCard(_KinEntry entry, int index, Dropdowns l) {
-    return /*Container(
-      // ValueKey keeps each card's state attached to its entry when others are removed.
-      key: ValueKey(entry.id),
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color.fromRGBO(0, 0, 235, 0.11)),
-      ),
-      child: */FormBuilder(
+    return FormBuilder(
         key: entry.formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,19 +266,18 @@ class NextOfKinState extends State<NextOfKinUI> implements StepFormState{
             ),
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
-            _textField('First Name', 'first_name'),
-            _textField('Middle Name', 'middle_name', required: false),
-            _textField('Surname', 'surname'),
-            _dropdownDropdown(
+            _textField('First Name', 'firstName'),
+            _textField('Middle Name', 'middleName', required: false),
+            _textField('Last Name', 'lastName'),
+            FormDropdown<DropdownItem>("relationCode",
               'Relationship',
               'Select Next Of Kin Relationship',
               l.relationships,
-              entry.relationship,
-              (v) => entry.relationship = v,
+              codeOf: (i) => i.code,
             ),
             _textField(
               'Phone Number',
-              'phone_number',
+              'phoneNo',
               keyboardType: TextInputType.phone,
               capitalization: TextCapitalization.none,
               formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+]'))],

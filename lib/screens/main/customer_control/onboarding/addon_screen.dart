@@ -7,6 +7,7 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:http/http.dart' as http;
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'dart:convert';
 import 'data.dart'; // AppColors
@@ -53,18 +54,10 @@ class _AddonEntry {
 }
 
 class Dropdowns {
-  final List<DropdownItem> titles;
-  final List<DropdownItem> categories;
-  final List<DropdownItem> customerTypes;
-  final List<DropdownItem> maritalStatuses;
-  final List<DropdownItem> relationships;
+  final List<DropdownItem> customFields;
 
   const Dropdowns({
-    required this.titles,
-    required this.categories,
-    required this.customerTypes,
-    required this.maritalStatuses,
-    required this.relationships,
+    required this.customFields,
   });
 
   static List<DropdownItem> _list(dynamic raw) => (raw as List)
@@ -73,11 +66,8 @@ class Dropdowns {
 
   // Adjust the keys to match your API response.
   factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
-        titles: _list(j['titles']),
-        categories: _list(j['categories']),
-        customerTypes: _list(j['customerTypes']),
-        maritalStatuses: _list(j['maritalStatuses']),
-        relationships: _list(j['relationships']),
+        customFields: _list(j['customFields']),
+        
       );
 }
 
@@ -280,15 +270,15 @@ class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
             ),
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
-            
-            _dropdownDropdown(
+            FormDropdown("fieldId", 'Custom Field', 'Select Custom Field', l.customFields, codeOf: (i) => i.code),
+            /*_dropdownDropdown(
               'Custom Field',
               'Select Custom Field',
               l.relationships,
               entry.relationship,
               (v) => entry.relationship = v,
-            ),      
-            _textField('Custom Field Value', 'first_name'),
+            ),*/
+            _textField('Custom Field Value', 'fieldValue'),
            
           ],
         ),
