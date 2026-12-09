@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -6,7 +8,7 @@ import 'package:nawiriapp/helpers/build_input_decoration.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
-
+import 'package:http/http.dart' as http;
 import 'data.dart'; // AppColors
 
 // ───────────── models ─────────────
@@ -32,8 +34,7 @@ class DropdownItem {
   int get hashCode => code.hashCode;
 }
 
-/// Renamed from `Dropdowns`: the next of kin screen also defines a class with
-/// that name but different fields, which would clash in any file importing both.
+
 class CollateralDropdowns {
   final List<DropdownItem> collateralTypeCode;
   final List<DropdownItem> collateralCurrency;
@@ -78,10 +79,11 @@ class CollateralInfoUI extends StatefulWidget {
 class CollateralInfoState extends State<CollateralInfoUI>
     implements StepFormState, MultiEntryStep {
   static const _maxEntries = 5;
-
+  String? collateralTypeCode;
   late Future<CollateralDropdowns> _dropdowns;
   final List<_CollateralEntry> _entries = [];
   int _nextId = 0;
+  String? collateralCurrency = "0%";
 
   /// Compatibility with StepFormState: exposes the first entry's key only.
   /// For all entries use getValues() / validateAndGetValues().
@@ -275,7 +277,21 @@ class CollateralInfoState extends State<CollateralInfoUI>
               'Collateral Type',
               'Select Collateral Type',
               l.collateralTypeCode,
+              initialValue: collateralTypeCode,
               codeOf: (i) => i.code,
+              onChanged: (value){
+                collateralTypeCode = value;
+                //http://127.0.0.1:8080/los/api/v1/dropdowns/collaterals?collateralType=UGX5
+                http.Client().get(Uri.parse("http://10.0.2.2:8080/los/api/v1/dropdowns/collaterals?type=${collateralTypeCode}")).then((ccyReply){
+                  Map<String, dynamic> lendingPercentageJson = jsonDecode(ccyReply.body) as Map<String, dynamic>;
+                  print(lendingPercentageJson);
+                  setState(() {
+                    collateralCurrency = lendingPercentageJson["lendingPercentage"];
+                    entry.formKey.currentState?.patchValue({'lendingPercentage': collateralCurrency});
+                  });
+                  
+                });
+              },
             ),
             const SizedBox(height: 20),
 
@@ -290,6 +306,7 @@ class CollateralInfoState extends State<CollateralInfoUI>
               'collateralRef',
               keyboardType: TextInputType.text,
               capitalization: TextCapitalization.characters,
+              
             ),
 
             // Was named 'collateralRef', clashing with the text field above.
@@ -318,8 +335,10 @@ class CollateralInfoState extends State<CollateralInfoUI>
             _textField(
               'Lending Percentage',
               'lendingPercentage',
-              numeric: true,
-              extraValidators: [_number(min: 0, max: 100)],
+              //numeric: true,
+              enabled: true,
+              initialValue: collateralCurrency,
+              //extraValidators: [_number(min: 0, max: 100)],
             ),
             const SizedBox(height: 12), // space before the next card
           ],
@@ -351,6 +370,8 @@ class CollateralInfoState extends State<CollateralInfoUI>
     TextCapitalization capitalization = TextCapitalization.words,
     List<TextInputFormatter>? formatters,
     List<FormFieldValidator<String>> extraValidators = const [],
+    bool enabled = true,
+    String? initialValue =""
   }) {
     final validators = <FormFieldValidator<String>>[
       if (required)
@@ -366,6 +387,8 @@ class CollateralInfoState extends State<CollateralInfoUI>
           const SizedBox(height: 8),
           FormBuilderTextField(
             name: name,
+            enabled: enabled,
+            initialValue: initialValue,
             cursorColor: Colors.black,
             keyboardType: numeric
                 ? const TextInputType.numberWithOptions(decimal: true)
