@@ -142,8 +142,8 @@ class ContactInfoState extends State<ContactInfoUI> implements StepFormState{
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          textField(context,'Mobile Number', 'first_name'),
-          textField(context,'Email Address', 'surname'),
+          textField(context,'Mobile Number', 'mobileNumber'),
+          textField(context,'Email Address', 'email'),
         ],
       ),
     )

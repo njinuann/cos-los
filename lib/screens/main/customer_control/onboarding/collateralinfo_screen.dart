@@ -1,29 +1,27 @@
-import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:nawiriapp/helpers/build_input_decoration.dart';
-import 'package:http/http.dart' as http;
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/network_helper.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
-import 'dart:convert';
-import 'data.dart';
+import 'data.dart'; // AppColors
 
+// ───────────── models ─────────────
+// DropdownItem is also defined in the next of kin file. Move it to one shared
+// file and import it in both so the name isn't declared twice.
 class DropdownItem {
   final String code;
   final String name;
   const DropdownItem({required this.code, required this.name});
 
-  // Adjust the keys to match your API response.
   factory DropdownItem.fromJson(Map<String, dynamic> j) => DropdownItem(
         code: j['code'].toString(),
         name: j['name'].toString(),
       );
 
-  // CustomDropdown displays toString() by default.
   @override
   String toString() => name;
 
@@ -34,26 +32,13 @@ class DropdownItem {
   int get hashCode => code.hashCode;
 }
 
-class _CollateralEntry {
-  final int id;
-  final formKey = GlobalKey<FormBuilderState>();
-  DropdownItem? relationship;
-  _CollateralEntry(this.id);
-  
-  bool get hasData =>
-      relationship != null ||
-      (formKey.currentState?.instantValue.values
-              .any((v) => v != null && v.toString().trim().isNotEmpty) ??
-          false);
-}
-
-class Dropdowns {
+/// Renamed from `Dropdowns`: the next of kin screen also defines a class with
+/// that name but different fields, which would clash in any file importing both.
+class CollateralDropdowns {
   final List<DropdownItem> collateralTypeCode;
-  
   final List<DropdownItem> collateralCurrency;
-  
 
-  const Dropdowns({
+  const CollateralDropdowns({
     required this.collateralTypeCode,
     required this.collateralCurrency,
   });
@@ -63,14 +48,26 @@ class Dropdowns {
       .toList();
 
   // Adjust the keys to match your API response.
-  factory Dropdowns.fromJson(Map<String, dynamic> j) => Dropdowns(
+  factory CollateralDropdowns.fromJson(Map<String, dynamic> j) =>
+      CollateralDropdowns(
         collateralTypeCode: _list(j['collateralType']),
         collateralCurrency: _list(j['collateralCurrency']),
-        
       );
 }
 
+/// One collateral card. Each entry creates its OWN form key.
+class _CollateralEntry {
+  final int id;
+  final GlobalKey<FormBuilderState> formKey = GlobalKey<FormBuilderState>();
+  _CollateralEntry(this.id);
 
+  bool get hasData =>
+      formKey.currentState?.instantValue.values
+          .any((v) => v != null && v.toString().trim().isNotEmpty) ??
+      false;
+}
+
+// ───────────── screen ─────────────
 class CollateralInfoUI extends StatefulWidget {
   const CollateralInfoUI({super.key});
 
@@ -78,43 +75,46 @@ class CollateralInfoUI extends StatefulWidget {
   State<CollateralInfoUI> createState() => CollateralInfoState();
 }
 
-class CollateralInfoState extends State<CollateralInfoUI> implements StepFormState{
-  @override
-  GlobalKey<FormBuilderState> get globalFormKey => _entries.first.formKey;
-  /*@override
-  final globalFormKey = GlobalKey<FormBuilderState>();*/
-
+class CollateralInfoState extends State<CollateralInfoUI>
+    implements StepFormState, MultiEntryStep {
   static const _maxEntries = 5;
 
-  late Future<Dropdowns> _dropdowns;
+  late Future<CollateralDropdowns> _dropdowns;
   final List<_CollateralEntry> _entries = [];
   int _nextId = 0;
 
-  void _retry() {
-    setState(() {
-
-      _dropdowns = CustomDropdownService.fetch<Dropdowns>(
-        'collateral',
-            (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
-        // encoded for you
-      );
-    });
-  }
+  /// Compatibility with StepFormState: exposes the first entry's key only.
+  /// For all entries use getValues() / validateAndGetValues().
+  @override
+  GlobalKey<FormBuilderState> get globalFormKey => _entries.first.formKey;
 
   @override
   void initState() {
     super.initState();
-    _dropdowns = CustomDropdownService.fetch<Dropdowns>(
-      'collateral',
-          (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
-      // encoded for you
-    );
+    _dropdowns = _fetch();
     _entries.add(_CollateralEntry(_nextId++)); // start with one entry
   }
 
+  Future<CollateralDropdowns> _fetch() =>
+      CustomDropdownService.fetch<CollateralDropdowns>(
+        'collateral',
+        (j) => CollateralDropdowns.fromJson(j as Map<String, dynamic>),
+      );
+
+  void _retry() => setState(() {
+        _dropdowns = _fetch();
+      });
+
+  /// Every entry as it currently stands, with no validation (for Save draft).
+  /// Values are the raw typed text; numbers are converted only on save.
+  @override
+  List<Map<String, dynamic>> getValues() => [
+        for (final e in _entries)
+          {...(e.formKey.currentState?.instantValue ?? {})},
+      ];
 
   /// Call from the parent's Next/Submit button via a GlobalKey.
-  /// Returns one map per Collateral Info, or null if any entry is invalid.
+  /// Returns one map per collateral, or null if any entry is invalid.
   List<Map<String, dynamic>>? validateAndGetValues() {
     final result = <Map<String, dynamic>>[];
     _CollateralEntry? firstInvalid;
@@ -126,18 +126,14 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
         firstInvalid ??= e;
         continue;
       }
-      result.add({
-        ...e.formKey.currentState!.value,
-        'relationship': e.relationship?.code,
-      });
+      result.add({...e.formKey.currentState!.value});
     }
 
     if (firstInvalid != null) {
       final ctx = firstInvalid.formKey.currentContext;
       if (ctx != null) {
         Scrollable.ensureVisible(ctx,
-            duration: const Duration(milliseconds: 300),
-            alignment: 0.05);
+            duration: const Duration(milliseconds: 300), alignment: 0.05);
       }
       return null;
     }
@@ -148,7 +144,8 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
   void _add() {
     if (_entries.length >= _maxEntries) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You can add up to $_maxEntries Collateral Info')),
+        const SnackBar(
+            content: Text('You can add up to $_maxEntries collateral items')),
       );
       return;
     }
@@ -161,8 +158,8 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
       final confirm = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Remove Collateral Info?'),
-          content: const Text('The details entered for this person will be lost.'),
+          title: const Text('Remove collateral?'),
+          content: const Text('The details entered for this collateral will be lost.'),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
@@ -182,7 +179,7 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
   // ───────────── build ─────────────
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Dropdowns>(
+    return FutureBuilder<CollateralDropdowns>(
       future: _dropdowns,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
@@ -218,29 +215,30 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
     );
   }
 
-  Widget _body(Dropdowns l) {
+  Widget _body(CollateralDropdowns l) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
-        for (var i = 0; i < _entries.length; i++)
-          _entryCard(_entries[i], i, l),
+        for (var i = 0; i < _entries.length; i++) _entryCard(_entries[i], i, l),
         OutlinedButton.icon(
-          style: TextButton.styleFrom(backgroundColor: Colors.indigo,
-                              foregroundColor: Colors.white),
+          style: TextButton.styleFrom(
+              backgroundColor: Colors.indigo, foregroundColor: Colors.white),
           onPressed: _add,
-          icon: const Icon(Icons.person_add_alt_1_outlined),
+          icon: const Icon(Icons.add_box_outlined),
           label: Text(
-      
-              'Add another Collateral (${_entries.length} of $_maxEntries)'),
+              'Add another collateral (${_entries.length} of $_maxEntries)'),
         ),
         const SizedBox(height: 24),
       ],
     );
   }
 
-  Widget _entryCard(_CollateralEntry entry, int index, Dropdowns l) {
-    return FormBuilder(
+  Widget _entryCard(_CollateralEntry entry, int index, CollateralDropdowns l) {
+    // KeyedSubtree ties each card's state to its entry, not its position.
+    return KeyedSubtree(
+      key: ValueKey(entry.id),
+      child: FormBuilder(
         key: entry.formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +247,7 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
               children: [
                 Expanded(
                   child: Text(
-                    'Collateral Info ${index + 1}',
+                    'COLLATERAL ${index + 1}',
                     style: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 12,
@@ -259,89 +257,96 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
                 ),
                 if (_entries.length > 1)
                   IconButton(
-                    style: TextButton.styleFrom(backgroundColor: const Color.fromARGB(255, 0, 0, 0),
-                              foregroundColor: Colors.white),
+                    style: TextButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(255, 0, 0, 0),
+                        foregroundColor: Colors.white),
                     tooltip: 'Remove',
-                    icon: const Icon(Icons.delete_outline,
-                        color: AppColors.textMuted),
+                    icon: const Icon(Icons.delete_outline, color: Colors.white),
                     onPressed: () => _remove(entry),
                   ),
               ],
             ),
-            const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
+            const Divider(
+                height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
-            
-            FormDropdown("collateralTypeCode", 'Collateral Type',
+
+            FormDropdown<DropdownItem>(
+              'collateralTypeCode',
+              'Collateral Type',
               'Select Collateral Type',
               l.collateralTypeCode,
               codeOf: (i) => i.code,
             ),
-            /*_dropdownDropdown(
-              'Type Code',
-              'Select Collateral Type',
-              l.relationships,
-              entry.relationship,
-              (v) => entry.relationship = v,
-            ),*/
-             _textField('Collateral Description', 'collateralDesc'),
-              _textField('Collateral Reference Number', 'collateralRef'),
-            
-            FormDropdown("collateralRef", 'Collateral Currency',
+            const SizedBox(height: 20),
+
+            _textField(
+              'Collateral Description',
+              'collateralDesc',
+              keyboardType: TextInputType.multiline,
+              capitalization: TextCapitalization.sentences,
+            ),
+            _textField(
+              'Collateral Reference Number',
+              'collateralRef',
+              keyboardType: TextInputType.text,
+              capitalization: TextCapitalization.characters,
+            ),
+
+            // Was named 'collateralRef', clashing with the text field above.
+            FormDropdown<DropdownItem>(
+              'collateralCurrency',
+              'Collateral Currency',
               'Select Collateral Currency',
               l.collateralCurrency,
               codeOf: (i) => i.code,
             ),
-            _textField('Market Value', 'marketValue'),
-            _textField('Forced value', 'forceValue', required: false),
-            _textField('Lending Percentage', 'lendingPercentage'),
+            const SizedBox(height: 20),
+
+            _textField(
+              'Market Value',
+              'marketValue',
+              numeric: true,
+              extraValidators: [_number(min: 0)],
+            ),
+            _textField(
+              'Forced Value',
+              'forceValue',
+              required: false,
+              numeric: true,
+              extraValidators: [_number(min: 0)],
+            ),
+            _textField(
+              'Lending Percentage',
+              'lendingPercentage',
+              numeric: true,
+              extraValidators: [_number(min: 0, max: 100)],
+            ),
+            const SizedBox(height: 12), // space before the next card
           ],
         ),
-      );
-   // );
+      ),
+    );
   }
 
   // ───────────── helpers ─────────────
-  Widget _dropdownDropdown(
-    String label,
-    String hint,
-    List<DropdownItem> items,
-    DropdownItem? selected,
-    void Function(DropdownItem?) assign, {
-    bool required = true,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _label(label, required: required),
-          const SizedBox(height: 8),
-          CustomDropdown<DropdownItem>(
-            hintText: items.isEmpty ? 'No options available' : hint,
-            items: items,
-            initialItem: selected,
-            enabled: items.isNotEmpty,
-            validateOnChange: true,
-            validator: (v) => (required && v == null) ? 'Required' : null,
-            decoration: CustomDropdownDecoration(
-              closedBorder: Border.all(
-                color: const Color.fromRGBO(0, 0, 235, 0.11),
-                width: 1.0,
-              ),
-              closedBorderRadius: BorderRadius.circular(8.0),
-              headerStyle: const TextStyle(fontWeight: FontWeight.normal),
-            ),
-            onChanged: (v) => assign(v),
-          ),
-        ],
-      ),
-    );
+  /// Number validator without depending on the validators package version.
+  /// Empty is allowed (use `required` for that).
+  FormFieldValidator<String> _number({num? min, num? max}) {
+    return (v) {
+      if (v == null || v.trim().isEmpty) return null;
+      final n = num.tryParse(v.trim());
+      if (n == null) return 'Enter a valid number';
+      if (min != null && n < min) return 'Must be at least $min';
+      if (max != null && n > max) return 'Must be at most $max';
+      return null;
+    };
   }
 
   Widget _textField(
     String label,
     String name, {
     bool required = true,
+    bool numeric = false,
     TextInputType keyboardType = TextInputType.name,
     TextCapitalization capitalization = TextCapitalization.words,
     List<TextInputFormatter>? formatters,
@@ -362,9 +367,18 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
           FormBuilderTextField(
             name: name,
             cursorColor: Colors.black,
-            keyboardType: keyboardType,
-            textCapitalization: capitalization,
-            inputFormatters: formatters,
+            keyboardType: numeric
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : keyboardType,
+            textCapitalization: numeric ? TextCapitalization.none : capitalization,
+            // Digits with up to 2 decimals.
+            inputFormatters: numeric
+                ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))]
+                : formatters,
+            // On save, numeric fields come out as numbers (null if empty).
+            valueTransformer: numeric
+                ? (v) => (v == null || v.trim().isEmpty) ? null : num.tryParse(v)
+                : null,
             decoration: buildInputDecoration(
               context,
               inputLabel: '',
@@ -372,8 +386,9 @@ class CollateralInfoState extends State<CollateralInfoUI> implements StepFormSta
               backgroundColor: const Color.fromRGBO(253, 253, 255, 1),
               borderColor: const Color.fromRGBO(0, 0, 235, 0.11),
             ),
-            validator:
-                validators.isEmpty ? null : FormBuilderValidators.compose(validators),
+            validator: validators.isEmpty
+                ? null
+                : FormBuilderValidators.compose(validators),
           ),
         ],
       ),
