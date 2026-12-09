@@ -93,6 +93,11 @@ class CustomerScreen extends StatefulWidget {
   State<CustomerScreen> createState() => _CustomerScreenState();
 }
 
+abstract interface class MultiEntryStep {
+  /// Current values of every entry, no validation.
+  List<Map<String, dynamic>> getValues();
+}
+
 class _CustomerScreenState extends State<CustomerScreen> {
   String userRole = "";
   String userName = "";
@@ -163,34 +168,42 @@ class _CustomerScreenState extends State<CustomerScreen> {
     return _permissions.contains(permission);
   }
 
-  void getALLValues(){
+  
+
+  void xgetALLValues(){
     print("[MAGIK_LOG] GETTING ALL VALUES");
 
     StepFormState? _stateAt(int i) => _stepKeys[i].currentState as StepFormState?;
+    
     //final result = <String, dynamic>{};
       for (var i = 0; i < _stepKeys.length; i++) {
         
         final form = _stateAt(i)?.globalFormKey.currentState;
         print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.instantValue}");
-        // instantValue = current field values, no save() needed
-        /*result[_stepNames[i]] = form == null
-            ? <String, dynamic>{}
-            : Map<String, dynamic>.from(form.instantValue);*/
       }
-    /// Values from every screen, one section per step.
-    /*Map<String, dynamic> collectAllValues() {
-      final result = <String, dynamic>{};
-      for (var i = 0; i < _stepKeys.length; i++) {
-        final form = _stateAt(i)?.formKey.currentState;
-        print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.initialValue}");
-        // instantValue = current field values, no save() needed
-        result[_stepNames[i]] = form == null
-            ? <String, dynamic>{}
-            : Map<String, dynamic>.from(form.instantValue);
-      }
-      return result;
-    }*/
   }
+
+  Map<String, dynamic> getALLValues() {
+  debugPrint('[MAGIK_LOG] GETTING ALL VALUES');
+  final result = <String, dynamic>{};
+
+  for (var i = 0; i < _stepKeys.length; i++) {
+    final Object? state = _stepKeys[i].currentState; // Object?, not State
+
+    final Object values;
+    if (state is MultiEntryStep) {
+      values = state.getValues();                                    // List<Map>
+    } else if (state is StepFormState) {
+      values = state.globalFormKey.currentState?.instantValue ?? {}; // Map
+    } else {
+      values = {};
+    }
+
+    debugPrint('[MAGIK_LOG] Values AT ${_stepNames[i]}: $values');
+    result[_stepNames[i]] = values;
+  }
+  return result;
+}
 
   @override
   Widget build(BuildContext context) {

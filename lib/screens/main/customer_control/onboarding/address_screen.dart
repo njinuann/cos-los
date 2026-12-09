@@ -80,7 +80,7 @@ class AddressScreenState extends State<AddressScreenUI> implements StepFormState
   bool _saved = true;
 
   DropdownItem? _country, _city;
-
+  String? countryCode;
    @override
   void initState() {
     super.initState();
@@ -165,6 +165,22 @@ class AddressScreenState extends State<AddressScreenUI> implements StepFormState
       );
     });
   }
+  
+  void onCountryChanged(String? v) {
+    setState(() {
+      countryCode = v;
+      _city = null; // clear dependents
+
+      _Dropdowns = v == null
+          ? null
+          : CustomDropdownService.fetch<Dropdowns>(
+        'addressDetails',
+            (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
+        query: {'country_code': v} // encoded for you
+      );
+    });
+  }
+  
 
   Widget _form(BuildContext context, Dropdowns l) {
     return FormBuilder(
@@ -187,7 +203,13 @@ class AddressScreenState extends State<AddressScreenUI> implements StepFormState
               ),
           _Dropdown('Cities', 'Select City',
               l.cities, _city, (v) => _city = v),*/
-          FormDropdown("country", 'Country of Residence', 'Select Country', l.countries, codeOf: (i) => i.code),
+          FormDropdown<DropdownItem>("country", 'Country of Residence', 'Select Country', l.countries,initialValue: countryCode==null?"":countryCode, codeOf: (i)=>i.code
+            ,onChanged:(value){
+            
+            print("changed value: ${value}");
+            onCountryChanged(value);
+           
+          }),
           FormDropdown("cities", 'Cities', 'Select City', l.cities, codeOf: (i) => i.code),
           textField(context,'Address 1', 'address_1'),
         textField(context,'Address 2', 'address_2', required: false),
@@ -219,6 +241,7 @@ class AddressScreenState extends State<AddressScreenUI> implements StepFormState
        FutureBuilder<Dropdowns>(
       future: _Dropdowns,
       builder: (context, snap) {
+    
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
@@ -228,6 +251,7 @@ class AddressScreenState extends State<AddressScreenUI> implements StepFormState
         if (snap.hasError || !snap.hasData) {
           return errorView(snap.error,_retry);
         }
+        print("FORM DATA ${snap.data?.countries}");
         return _form(context,snap.data!);
       },
     ),

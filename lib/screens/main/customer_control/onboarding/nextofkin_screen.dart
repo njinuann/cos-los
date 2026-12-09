@@ -42,10 +42,10 @@ class DropdownItem {
 }
 class _KinEntry {
   final int id;
-  final formKey;// = GlobalKey<FormBuilderState>();
+  final formKey = GlobalKey<FormBuilderState>();
   DropdownItem? relationship;
-  _KinEntry(this.id,this.formKey);
-
+  //_KinEntry(this.id,this.formKey);
+  _KinEntry(this.id);
   bool get hasData =>
       relationship != null ||
       (formKey.currentState?.instantValue.values
@@ -86,6 +86,8 @@ class NextOfKinState extends State<NextOfKinUI> implements StepFormState{
   final globalFormKey = GlobalKey<FormBuilderState>();
 
   static const _maxEntries = 5;
+
+  int numberOfKins = 1;
 
   late Future<Dropdowns> _dropdowns;
   final List<_KinEntry> _entries = [];
@@ -143,12 +145,13 @@ class NextOfKinState extends State<NextOfKinUI> implements StepFormState{
   // ───────────── add / remove ─────────────
   void _add() {
     if (_entries.length >= _maxEntries) {
+      
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You can add up to $_maxEntries next of kin')),
       );
       return;
     }
-    setState(() => _entries.add(_KinEntry(_nextId++,globalFormKey)));
+    setState((){numberOfKins=numberOfKins+1;_entries.add(_KinEntry(_nextId++,globalFormKey));});
   }
 
   Future<void> _remove(_KinEntry entry) async {

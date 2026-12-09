@@ -145,7 +145,7 @@ class IdentificationScreenState extends State<IdentificationScreenUI> implements
           /*_DropdownDropdown('Identification Type', 'Select Identification Type', l.idTypes, _idTypes,
               (v) => _idTypes = v),*/
           
-          FormDropdown("Id Type", "Identification Type", "Select Identification Type", l.idTypes, codeOf: (i)=>i.code),
+          FormDropdown("Id Type", "Identification Type", "Select Identification Type", l.idTypes, codeOf: (i) => i.code),
           textField(context,'ID Number', 'id_no'),
           //const SizedBox(height: 24),
           coolLabel("Pick ID Issue Date"),

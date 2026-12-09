@@ -79,9 +79,10 @@ class CollateralInfoUI extends StatefulWidget {
 }
 
 class CollateralInfoState extends State<CollateralInfoUI> implements StepFormState{
-
   @override
-  final globalFormKey = GlobalKey<FormBuilderState>();
+  GlobalKey<FormBuilderState> get globalFormKey => _entries.first.formKey;
+  /*@override
+  final globalFormKey = GlobalKey<FormBuilderState>();*/
 
   static const _maxEntries = 5;
 
