@@ -29,6 +29,7 @@ import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/netwo
 import 'package:nawiriapp/screens/main/customer_control/onboarding/identification_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/nextofkin_screen.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/personal_details.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/summary_screen.dart';
 import 'package:provider/provider.dart';
 import '../../../core/themes/app_theme.dart';
 //import '../../../core/utils/utils.dart';
@@ -56,7 +57,7 @@ late final List<GlobalKey<State>> _stepKeys = [
 abstract class StepFormState {
   GlobalKey<FormBuilderState> get globalFormKey;
 }
-const int totalForms = 9;
+const int totalForms = 10;
 final ValueNotifier<int> currentForm = ValueNotifier<int>(0);
 
 final _formKey = GlobalKey<FormState>();
@@ -70,7 +71,7 @@ late NextOfKinUI nextOfKinUI;
 late CollateralInfoUI collateralInfoUI;
 late AMLInfoUI amlInfoUI;
 late CustomInfoUI customInfoUI;
-
+late StepSummaryScreen summaryScreen;
 const _stepNames = [
   'personalDetails', 'address', 'contactInfo', 'identification',
   'bankingRelationship', 'userImages', 'nextOfKin', 'collateral',
@@ -168,20 +169,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
     return _permissions.contains(permission);
   }
 
-  
-
-  void xgetALLValues(){
-    print("[MAGIK_LOG] GETTING ALL VALUES");
-
-    StepFormState? _stateAt(int i) => _stepKeys[i].currentState as StepFormState?;
-    
-    //final result = <String, dynamic>{};
-      for (var i = 0; i < _stepKeys.length; i++) {
-        
-        final form = _stateAt(i)?.globalFormKey.currentState;
-        print("[MAGIK_LOG]Values AT ${_stepNames[i]}: ${form?.instantValue}");
-      }
-  }
+ 
 
   Map<String, dynamic> getALLValues() {
   debugPrint('[MAGIK_LOG] GETTING ALL VALUES');
@@ -328,6 +316,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                         ),
 
                         const SizedBox(width: 12),
+                        currentForm.value < (totalForms-1)?
                         Visibility(
                           visible: currentForm.value==totalForms?false:true,
                           child:
@@ -336,7 +325,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                             getALLValues(),
                             setState(() {
 
-                              currentForm.value = currentForm.value>=totalForms?currentForm.value:currentForm.value+1;
+                              currentForm.value = currentForm.value>totalForms?currentForm.value:currentForm.value+1;
                               print("Current Form: ${currentForm.value}");
                             })
                           },
@@ -347,9 +336,36 @@ class _CustomerScreenState extends State<CustomerScreen> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10)),
                           ),
-                          child: const Text('Continue →',
+                          child:  Text('Continue →',
                               style: TextStyle(fontWeight: FontWeight.w700)),
                         )
+                        ):FilledButton(
+                          onPressed: ()=>{
+                            Navigator.of(context).push(MaterialPageRoute(
+  builder: (_) => StepSummaryScreen(
+    stepKeys: _stepKeys,
+    stepNames: _stepNames,
+    //onEdit: (i) => _goToStep(i),              // your own jump-to-step method
+    //onSubmit: (values) => _submit(values),    // optional; omit for a read-only view
+    hiddenKeys: {'id'},                       // optional
+    fieldLabels: {'phoneNo': 'Phone Number'}, // optional
+  ),
+)),
+                            /*setState(() {
+
+                              currentForm.value = currentForm.value>totalForms?currentForm.value:currentForm.value+1;
+                              print("Current Form: ${currentForm.value}");
+                            })*/
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.navy,
+                            padding:
+                            const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child:  Text('Summarize →',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
                         ),
                       ],
                     )),
@@ -432,6 +448,8 @@ class _CustomerForm extends State<CustomerForm>{
     collateralInfoUI = CollateralInfoUI(key: collateralKey);
     amlInfoUI = AMLInfoUI(key: amlKey);
     customInfoUI = CustomInfoUI(key: customKey);
+
+    summaryScreen = StepSummaryScreen(stepKeys: _stepKeys, stepNames: _stepNames);
   }
 
   
@@ -496,6 +514,8 @@ class _CustomerForm extends State<CustomerForm>{
           collateralInfoUI,
           amlInfoUI,
           customInfoUI,
+          
+          //currentForm==(totalForms-1)?summaryScreen:personalDetailsUI
         ],
       );
       /*

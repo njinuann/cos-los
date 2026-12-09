@@ -225,7 +225,7 @@ class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
         const SizedBox(height: 24),
         for (var i = 0; i < _entries.length; i++)
           _entryCard(_entries[i], i, l),
-        OutlinedButton.icon(
+        /*OutlinedButton.icon(
           style: TextButton.styleFrom(backgroundColor: Colors.indigo,
                               foregroundColor: Colors.white),
           onPressed: _add,
@@ -233,7 +233,7 @@ class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
           label: Text(
       
               'Add another Custom (${_entries.length} of $_maxEntries)'),
-        ),
+        ),*/
         const SizedBox(height: 24),
       ],
     );
