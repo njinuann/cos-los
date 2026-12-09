@@ -9,7 +9,7 @@ import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widge
 
 import 'data.dart'; // AppColors
 
-// ───────────── service ─────────────
+
 class ImageUploadService {
   static const _url = 'https://your-api.example.com/api/customer-images';
 
@@ -31,7 +31,7 @@ class ImageUploadService {
   }
 }
 
-// ───────────── UI ─────────────
+
 class UserImagesUI extends StatefulWidget {
   const UserImagesUI({super.key});
 

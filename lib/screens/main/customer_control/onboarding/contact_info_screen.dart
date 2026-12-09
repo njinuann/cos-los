@@ -11,19 +11,19 @@ import '../../../../helpers/cool_widgets.dart';
 
 import 'data.dart'; // AppColors
 
-// ───────────── model ─────────────
+
 class LookupItem {
   final String code;
   final String name;
   const LookupItem({required this.code, required this.name});
 
-  // Adjust the keys to match your API response.
+
   factory LookupItem.fromJson(Map<String, dynamic> j) => LookupItem(
         code: j['code'].toString(),
         name: j['name'].toString(),
       );
 
-  // CustomDropdown displays toString() by default.
+
   @override
   String toString() => name;
 
@@ -53,7 +53,7 @@ class Lookups {
       .map((e) => LookupItem.fromJson(e as Map<String, dynamic>))
       .toList();
 
-  // Adjust the keys to match your API response.
+
   factory Lookups.fromJson(Map<String, dynamic> j) => Lookups(
         titles: _list(j['titles']),
         categories: _list(j['categories']),
@@ -63,7 +63,6 @@ class Lookups {
       );
 }
 
-// ───────────── service ─────────────
 class LookupService {
   static const _url = 'http://10.0.2.2:8080/los/api/v1/auth/lookups';
 
@@ -78,7 +77,7 @@ class LookupService {
   }
 }
 
-// ───────────── UI ─────────────
+
 class ContactInfoUI extends StatefulWidget {
   const ContactInfoUI({super.key});
 
