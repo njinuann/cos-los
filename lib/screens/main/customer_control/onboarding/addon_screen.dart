@@ -79,11 +79,12 @@ class CustomInfoUI extends StatefulWidget {
   State<CustomInfoUI> createState() => CustomInfoState();
 }
 
-class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
+class CustomInfoState extends State<CustomInfoUI> implements StepFormState,MultiEntryStep{
 
   @override
+  GlobalKey<FormBuilderState> get globalFormKey => _entries.first.formKey;
   
-  final globalFormKey = GlobalKey<FormBuilderState>();
+  //final globalFormKey = GlobalKey<FormBuilderState>();
 
   static const _maxEntries = 5;
   bool ispoliticallyExposed = false;
@@ -103,6 +104,11 @@ class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
     });
   }
 
+  List<Map<String, dynamic>> getValues() => [
+        for (final e in _entries)
+          {...(e.formKey.currentState?.instantValue ?? {})},
+      ];
+    
   @override
   void initState() {
     super.initState();
@@ -270,14 +276,7 @@ class CustomInfoState extends State<CustomInfoUI> implements StepFormState{
             ),
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
-            FormDropdown("fieldId", 'Custom Field', 'Select Custom Field', l.customFields, codeOf: (i) => i.code),
-            /*_dropdownDropdown(
-              'Custom Field',
-              'Select Custom Field',
-              l.relationships,
-              entry.relationship,
-              (v) => entry.relationship = v,
-            ),*/
+            FormDropdown<DropdownItem>("fieldId", 'Custom Field', 'Select Custom Field', l.customFields, codeOf: (i) => i.code),
             _textField('Custom Field Value', 'fieldValue'),
            
           ],

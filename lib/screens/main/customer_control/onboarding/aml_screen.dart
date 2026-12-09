@@ -40,18 +40,7 @@ class DropdownItem {
   @override
   int get hashCode => code.hashCode;
 }
-class _KinEntry {
-  final int id;
-  final formKey = GlobalKey<FormBuilderState>();
-  DropdownItem? relationship;
-  _KinEntry(this.id);
 
-  bool get hasData =>
-      relationship != null ||
-      (formKey.currentState?.instantValue.values
-              .any((v) => v != null && v.toString().trim().isNotEmpty) ??
-          false);
-}
 
 class Dropdowns {
   final List<DropdownItem> amlServices;
@@ -91,7 +80,7 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
   bool ispoliticallyExposed = false;
 
   late Future<Dropdowns> _dropdowns;
-  final List<_KinEntry> _entries = [];
+
   int _nextId = 0;
 
   void _retry() {
@@ -112,75 +101,10 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
           (j) => Dropdowns.fromJson(j as Map<String, dynamic>),
       // encoded for you
     );
-    _entries.add(_KinEntry(_nextId++)); // start with one entry
   }
 
 
-  /// Call from the parent's Next/Submit button via a GlobalKey.
-  /// Returns one map per AML Info, or null if any entry is invalid.
-  List<Map<String, dynamic>>? validateAndGetValues() {
-    final result = <Map<String, dynamic>>[];
-    _KinEntry? firstInvalid;
 
-    // Validate every entry (no early exit) so all errors show at once.
-    for (final e in _entries) {
-      final ok = e.formKey.currentState?.saveAndValidate() ?? false;
-      if (!ok) {
-        firstInvalid ??= e;
-        continue;
-      }
-      result.add({
-        ...e.formKey.currentState!.value,
-        'relationship': e.relationship?.code,
-      });
-    }
-
-    if (firstInvalid != null) {
-      final ctx = firstInvalid.formKey.currentContext;
-      if (ctx != null) {
-        Scrollable.ensureVisible(ctx,
-            duration: const Duration(milliseconds: 300),
-            alignment: 0.05);
-      }
-      return null;
-    }
-    return result;
-  }
-
-  // ───────────── add / remove ─────────────
-  void _add() {
-    if (_entries.length >= _maxEntries) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You can add up to $_maxEntries AML Info')),
-      );
-      return;
-    }
-    setState(() => _entries.add(_KinEntry(_nextId++)));
-  }
-
-  Future<void> _remove(_KinEntry entry) async {
-    if (_entries.length <= 1) return;
-    if (entry.hasData) {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Remove AML Info?'),
-          content: const Text('The details entered for this person will be lost.'),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Remove')),
-          ],
-        ),
-      );
-      if (confirm != true) return;
-    }
-    if (!mounted) return;
-    setState(() => _entries.remove(entry));
-  }
 
   // ───────────── build ─────────────
   @override
@@ -226,9 +150,8 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
-        for (var i = 0; i < _entries.length; i++)
-          _entryCard(_entries[i], i, l),
-        OutlinedButton.icon(
+        _amlCard(l),
+        /*OutlinedButton.icon(
           style: TextButton.styleFrom(backgroundColor: Colors.indigo,
                               foregroundColor: Colors.white),
           onPressed: _add,
@@ -236,13 +159,13 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
           label: Text(
       
               'Add another AML (${_entries.length} of $_maxEntries)'),
-        ),
+        ),*/
         const SizedBox(height: 24),
       ],
     );
   }
 
-  Widget _entryCard(_KinEntry entry, int index, Dropdowns l) {
+  Widget _amlCard(Dropdowns l) {
     return /*Container(
       // ValueKey keeps each card's state attached to its entry when others are removed.
       key: ValueKey(entry.id),
@@ -254,7 +177,7 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
         border: Border.all(color: const Color.fromRGBO(0, 0, 235, 0.11)),
       ),
       child: */FormBuilder(
-        key: entry.formKey,
+        key: globalFormKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -262,7 +185,7 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
               children: [
                 Expanded(
                   child: Text(
-                    'AML Info ${index + 1}',
+                    'AML Info ',
                     style: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 12,
@@ -270,21 +193,13 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
                         letterSpacing: .6),
                   ),
                 ),
-                if (_entries.length > 1)
-                  IconButton(
-                    style: TextButton.styleFrom(backgroundColor: const Color.fromARGB(255, 0, 0, 0),
-                              foregroundColor: Colors.white),
-                    tooltip: 'Remove',
-                    icon: const Icon(Icons.delete_outline,
-                        color: AppColors.textMuted),
-                    onPressed: () => _remove(entry),
-                  ),
+              
               ],
             ),
             const Divider(height: 16, color: AppColors.blueLight, thickness: 1.5),
             const SizedBox(height: 8),
             
-            FormDropdown("amlServiceId", 'AML Service', 'Select AML Service', l.amlServices, codeOf: (i) => i.code),
+            FormDropdown<DropdownItem>("amlServiceId", 'AML Service', 'Select AML Service', l.amlServices, codeOf: (i) => i.code),
             /*_dropdownDropdown(
               'AML Service',
               'Select AML Service',
@@ -299,20 +214,21 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
               entry.relationship,
               (v) => entry.relationship = v,
             ),*/
-            FormDropdown("businessActivityId", 'Business Activity', 'Select Business Activity', l.businessActivities, codeOf: (i) => i.code),
+            FormDropdown<DropdownItem>("businessActivityId", 'Business Activity', 'Select Business Activity', l.businessActivities, codeOf: (i) => i.code),
             Row(
               children: [
-                Checkbox(value: ispoliticallyExposed, onChanged: (bool? newVal)=>{
+                _checkbox("ispoliticallyExposed","Politically Exposed"),
+                /*Checkbox(value: ispoliticallyExposed, onChanged: (bool? newVal)=>{
                   setState(() {
                     ispoliticallyExposed = newVal==null?false:newVal;
                   })
-                }, ),
-                _label("Is Politically Exposed")
+                }, )*/
+               // _label("Is Politically Exposed")
               ],
             ),
 
             
-            _textField('AML Reviewer Name', 'reviewerName'),
+           // _textField('AML Reviewer Name', 'reviewerName'),
            
           ],
         ),
@@ -321,6 +237,18 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
   }
 
   // ───────────── helpers ─────────────
+  Widget _checkbox(String name, String label, {bool required = false}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: FormBuilderCheckbox(
+      name: name,
+      initialValue: false,
+      title: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.navy)),
+      decoration: const InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.zero),
+      validator: required ? (v) => v == true ? null : 'Required' : null,
+    ),
+  );
+}
   Widget _dropdownDropdown(
     String label,
     String hint,

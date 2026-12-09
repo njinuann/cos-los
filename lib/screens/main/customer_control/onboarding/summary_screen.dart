@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nawiriapp/core/themes/app_theme.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
 import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart'; // StepFormState, MultiEntryStep
 
@@ -83,6 +84,7 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
     final entries = _values.entries.toList();
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppTheme.primaryColor,
         title: const Text('Review & Confirm'),
         actions: [
           IconButton(
