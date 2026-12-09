@@ -176,7 +176,10 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color.fromRGBO(0, 0, 235, 0.11)),
       ),
-      child: */FormBuilder(
+      child: */
+      
+      
+      FormBuilder(
         key: globalFormKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,40 +203,33 @@ class AMLInfoState extends State<AMLInfoUI> implements StepFormState{
             const SizedBox(height: 8),
             
             FormDropdown<DropdownItem>("amlServiceId", 'AML Service', 'Select AML Service', l.amlServices, codeOf: (i) => i.code),
-            /*_dropdownDropdown(
-              'AML Service',
-              'Select AML Service',
-              l.relationships,
-              entry.relationship,
-              (v) => entry.relationship = v,
-            ),*/
-            /*_dropdownDropdown(
-              'Business Activity',
-              'Select Business Activity',
-              l.relationships,
-              entry.relationship,
-              (v) => entry.relationship = v,
-            ),*/
+            
             FormDropdown<DropdownItem>("businessActivityId", 'Business Activity', 'Select Business Activity', l.businessActivities, codeOf: (i) => i.code),
-            Row(
+            /*Row(
               children: [
-                _checkbox("ispoliticallyExposed","Politically Exposed"),
-                /*Checkbox(value: ispoliticallyExposed, onChanged: (bool? newVal)=>{
+                //_checkbox("ispoliticallyExposed","Politically Exposed"),
+                Checkbox(value: ispoliticallyExposed, onChanged: (bool? newVal)=>{
                   setState(() {
                     ispoliticallyExposed = newVal==null?false:newVal;
                   })
-                }, )*/
-               // _label("Is Politically Exposed")
+                }, ),
+                _label("Is Politically Exposed")
               ],
-            ),
+            ),*/
 
-            
-           // _textField('AML Reviewer Name', 'reviewerName'),
+            const SizedBox(height: 20),
+
+            _checkbox('ispoliticallyExposed', 'Is Politically Exposed'),   // replaces the Row
+
+            _textField('AML Reviewer Name', 'reviewerName'),
+            //_textField('AML Reviewer Name', 'reviewerName'),
            
           ],
         ),
       );
    // );
+
+   
   }
 
   // ───────────── helpers ─────────────
