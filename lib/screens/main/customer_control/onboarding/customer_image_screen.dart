@@ -5,6 +5,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
 
 import 'data.dart'; // AppColors
 
@@ -45,24 +46,28 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
 
   static const _maxBytes = 5 * 1024 * 1024; // 5 MB
 
+  /*
   final _picker = ImagePicker();
   final _passportKey = GlobalKey<FormFieldState<XFile>>();
   final _idKey = GlobalKey<FormFieldState<XFile>>();
   final _formKey = GlobalKey<FormState>();
+  */
 
   bool _uploading = false;
 
   /// Call from the parent's Next/Submit button via a GlobalKey.
   /// Returns the picked files, or null if validation fails.
-  Map<String, XFile>? validateAndGetValues() {
+  /*Map<String, XFile>? validateAndGetValues() {
     if (!(_formKey.currentState?.validate() ?? false)) return null;
     return {
       'passportPhoto': _passportKey.currentState!.value!,
       'idPhoto': _idKey.currentState!.value!,
     };
   }
-
+  */
   /// Validates, then uploads. Returns true on success.
+  /// 
+  /*
   Future<bool> validateAndUpload() async {
     final files = validateAndGetValues();
     if (files == null) return false;
@@ -80,9 +85,9 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
       if (mounted) setState(() => _uploading = false);
     }
   }
-
+  */
   // ───────────── picking ─────────────
-  Future<void> _chooseSource(FormFieldState<XFile> field) async {
+  /*Future<void> _chooseSource(FormFieldState<XFile> field) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (_) => SafeArea(
@@ -104,8 +109,8 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
     );
     if (source == null) return;
     await _pick(field, source);
-  }
-
+  }*/
+  /*
   Future<void> _pick(FormFieldState<XFile> field, ImageSource source) async {
     try {
       final file = await _picker.pickImage(
@@ -124,7 +129,7 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
           ? 'Could not open the camera. Check app permissions.'
           : 'Could not open the gallery. Check app permissions.');
     }
-  }
+  }*/
 
   void _showError(String msg) {
     if (!mounted) return;
@@ -134,24 +139,30 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
   // ───────────── build ─────────────
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
+    return FormBuilder(
+      key: globalFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          _imageField(
+          formImage(
+            context,"photo","Customer Passport Photo"
+          ),
+          /*_imageField(
             fieldKey: _passportKey,
             label: 'Customer Passport Photo',
             helper: 'Clear, front-facing photo with a plain background',
             errorText: 'Please add a customer\'s passport photo',
-          ),
+          ),*/
           const SizedBox(height: 24),
-          _imageField(
+          /*_imageField(
             fieldKey: _idKey,
             label: 'Customer Signature',
             helper: 'The signature',
             errorText: 'Please add the customer\'s Signature',
+          ),*/
+          formImage(
+            context,"signature","Customer Signature"
           ),
           if (_uploading) ...[
             const SizedBox(height: 24),
@@ -164,7 +175,7 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
   }
 
   // ───────────── helpers ─────────────
-  Widget _imageField({
+  /*Widget _imageField({
     required GlobalKey<FormFieldState<XFile>> fieldKey,
     required String label,
     required String helper,
@@ -245,7 +256,7 @@ class UserImagesState extends State<UserImagesUI> implements StepFormState{
         );
       },
     );
-  }
+  }*/
 
   Widget _roundButton(IconData icon, VoidCallback onTap) {
     return Material(

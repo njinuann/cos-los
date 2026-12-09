@@ -95,7 +95,7 @@ class CustomerScreen extends StatefulWidget {
 }
 
 abstract interface class MultiEntryStep {
-  /// Current values of every entry, no validation.
+
   List<Map<String, dynamic>> getValues();
 }
 
@@ -131,22 +131,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
       _permissions = permissions;
     });
   }
-  /*
-  Future<void> initiateApp() async {
-    try {
-      await Future.wait([
-        context.read<ProductProvider>().loadLoanProducts(),
-        context.read<ApplicationProvider>().queryInitialData(),
-        context.read<ApplicationProvider>().queryInitialData(),
-      ]);
-    }finally{
-      if (mounted) {
-        setState(() {
-          _initializing = false;
-        });
-      }
-    }
-  }*/
+
 
   @override
   void initState() {
@@ -187,7 +172,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
       values = {};
     }
 
-    debugPrint('[MAGIK_LOG] Values AT ${_stepNames[i]}: $values');
+    //debugPrint('[MAGIK_LOG] Values AT ${_stepNames[i]}: $values');
     result[_stepNames[i]] = values;
   }
   return result;
@@ -345,17 +330,12 @@ class _CustomerScreenState extends State<CustomerScreen> {
   builder: (_) => StepSummaryScreen(
     stepKeys: _stepKeys,
     stepNames: _stepNames,
-    //onEdit: (i) => _goToStep(i),              // your own jump-to-step method
-    //onSubmit: (values) => _submit(values),    // optional; omit for a read-only view
-    hiddenKeys: {'id'},                       // optional
-    fieldLabels: {'phoneNo': 'Phone Number'}, // optional
+    
+    hiddenKeys: {'id'},                       
+    fieldLabels: {'phoneNo': 'Phone Number'}, 
   ),
 )),
-                            /*setState(() {
-
-                              currentForm.value = currentForm.value>totalForms?currentForm.value:currentForm.value+1;
-                              print("Current Form: ${currentForm.value}");
-                            })*/
+                            
                           },
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.navy,
@@ -425,18 +405,6 @@ class _CustomerForm extends State<CustomerForm>{
   @override
   void initState() {
     super.initState();
-    /*
-    personalDetailsUI = PersonalDetailsUI();
-
-    addressScreenUI = AddressScreenUI();
-    contactInfoUI = ContactInfoUI();
-    identificationScreenUI = IdentificationScreenUI();
-    bankingRelationshipInformationUI = BankingRelationshipInformationUI();
-    userImagesUI = UserImagesUI();
-    nextOfKinUI = NextOfKinUI();
-    collateralInfoUI = CollateralInfoUI();
-    amlInfoUI = AMLInfoUI();
-    customInfoUI = CustomInfoUI();*/
 
     personalDetailsUI = PersonalDetailsUI(key: personalKey);
     addressScreenUI = AddressScreenUI(key: addressKey);

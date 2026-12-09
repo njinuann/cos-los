@@ -336,7 +336,7 @@ class CollateralInfoState extends State<CollateralInfoUI>
               'Lending Percentage',
               'lendingPercentage',
               //numeric: true,
-              enabled: true,
+              readOnly: true,
               initialValue: collateralCurrency,
               //extraValidators: [_number(min: 0, max: 100)],
             ),
@@ -370,7 +370,7 @@ class CollateralInfoState extends State<CollateralInfoUI>
     TextCapitalization capitalization = TextCapitalization.words,
     List<TextInputFormatter>? formatters,
     List<FormFieldValidator<String>> extraValidators = const [],
-    bool enabled = true,
+    bool readOnly = false,
     String? initialValue =""
   }) {
     final validators = <FormFieldValidator<String>>[
@@ -387,7 +387,8 @@ class CollateralInfoState extends State<CollateralInfoUI>
           const SizedBox(height: 8),
           FormBuilderTextField(
             name: name,
-            enabled: enabled,
+            readOnly: readOnly,
+          
             initialValue: initialValue,
             cursorColor: Colors.black,
             keyboardType: numeric

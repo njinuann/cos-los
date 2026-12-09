@@ -1,34 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:nawiriapp/core/themes/app_theme.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
-import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart'; // StepFormState, MultiEntryStep
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart'; 
 
-import 'data.dart'; // AppColors
-
-/// Lets you turn a raw value into display text, e.g. a dropdown code into its
-/// name. Return null to fall back to the default formatting.
+import 'data.dart';
+///Caution!!! Touched By Claude
+///Not My Hand
 typedef ValueResolver = String? Function(
     String stepName, String key, dynamic value);
 
-/// Read-only review of everything entered across the wizard's steps.
-///
-/// Single-form steps show as one block of rows; multi-entry steps (next of
-/// kin, addresses, collateral) show one block per entry.
 class StepSummaryScreen extends StatefulWidget {
   final List<GlobalKey> stepKeys;
   final List<String> stepNames;
 
-  /// Called with the step index when the user taps Edit. The summary closes
-  /// itself first, so jump to that step here.
+
   final void Function(int stepIndex)? onEdit;
 
-  /// Shows a "Confirm & submit" button when provided.
+ 
   final void Function(Map<String, dynamic> values)? onSubmit;
 
-  /// Overrides for field labels, e.g. {'phoneNo': 'Phone Number'}.
+
   final Map<String, String> fieldLabels;
 
-  /// Keys never shown (internal ids and the like).
+ 
   final Set<String> hiddenKeys;
 
   final ValueResolver? valueResolver;
@@ -57,20 +51,18 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
     _values = _collect();
   }
 
-  /// Same read as the wizard's getAllValues(): multi-entry steps first,
-  /// because they also implement StepFormState.
   Map<String, dynamic> _collect() {
     final result = <String, dynamic>{};
     for (var i = 0; i < widget.stepKeys.length; i++) {
       final name = i < widget.stepNames.length ? widget.stepNames[i] : 'Step ${i + 1}';
-      final Object? state = widget.stepKeys[i].currentState; // Object?, so both `is` checks promote
+      final Object? state = widget.stepKeys[i].currentState; 
 
       Object? values;
       if (state is MultiEntryStep) {
         values = state.getValues();
       } else if (state is StepFormState) {
         values = state.globalFormKey.currentState?.instantValue;
-      } // else null: step not built, or not a form step
+      } 
       result[name] = values;
     }
     return result;
@@ -195,9 +187,14 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
   }
 
   List<Widget> _rows(String step, Map<String, dynamic> map) {
+
+    for (final e in map.entries){
+      print("FLY_KEYS --> ${e.key}");
+    }
     return [
       for (final e in map.entries)
-        if (!widget.hiddenKeys.contains(e.key))
+  
+        if (!widget.hiddenKeys.contains(e.key)&&e.value!=null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(
@@ -214,17 +211,19 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 6,
-                  child: Text(
+                  child: (e.key!="photo"&&e.key!="signature"&&e.key!="identificationFront"&&e.key!="identificationBack")?Text(
                     _format(step, e.key, e.value),
                     style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.navy),
-                  ),
+                  ):Column(mainAxisAlignment: MainAxisAlignment.start ,children:[const SizedBox(width: 12),Image.memory(e.value,alignment: Alignment.centerLeft)]),
                 ),
               ],
             ),
-          ),
+          )
+          
+          ,
     ];
   }
 
@@ -234,8 +233,7 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
           fontStyle: FontStyle.italic,
           color: AppColors.textMuted));
 
-  // ───────────── formatting ─────────────
-  /// 'firstName' / 'collateral_desc' -> 'First Name' / 'Collateral Desc'
+
   String _prettify(String key) {
     final spaced = key
         .replaceAll('_', ' ')
@@ -261,7 +259,6 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
     return v.toString();
   }
 
-  /// 1234567.5 -> '1,234,567.5'
   String _group(num n) {
     final s = (n % 1 == 0) ? n.toInt().toString() : n.toString();
     final parts = s.split('.');

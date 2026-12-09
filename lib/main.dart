@@ -59,11 +59,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final secureStorage = SecureStorage();
 
-  /*GHOSTED final apiClient = ApiClient(
-    baseUrl: 'https://90c7-197-248-86-106.ngrok-free.app/los/api/v1',
-    client: http.Client(),
-    secureStorage: secureStorage,
-  );*/
   final apiClient = ApiClient(
     baseUrl: 'http://10.0.2.2:8080/los/api/v1',
     client: http.Client(),
