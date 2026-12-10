@@ -327,14 +327,16 @@ class _CustomerScreenState extends State<CustomerScreen> {
                         ):FilledButton(
                           onPressed: ()=>{
                             Navigator.of(context).push(MaterialPageRoute(
-  builder: (_) => StepSummaryScreen(
-    stepKeys: _stepKeys,
-    stepNames: _stepNames,
-    
-    hiddenKeys: {'id'},                       
-    fieldLabels: {'phoneNo': 'Phone Number'}, 
-  ),
-)),
+                                  builder: (_) => StepSummaryScreen(
+                                    stepKeys: _stepKeys,
+                                    stepNames: _stepNames,
+                                    onSubmit: (filledForm){
+
+                                    },
+                                    hiddenKeys: {'id'},                       
+                                    fieldLabels: {'phoneNo': 'Phone Number'}, 
+                                  ),
+                                )),
                             
                           },
                           style: FilledButton.styleFrom(
@@ -344,7 +346,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10)),
                           ),
-                          child:  Text('Summarize →',
+                          child:  Text('Finish →',
                               style: TextStyle(fontWeight: FontWeight.w700)),
                         ),
                       ],

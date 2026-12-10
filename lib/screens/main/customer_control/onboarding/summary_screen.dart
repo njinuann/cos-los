@@ -98,6 +98,7 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: FilledButton(
+                   style: FilledButton.styleFrom(backgroundColor: AppColors.navy),
                   onPressed: () => widget.onSubmit!(_values),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
