@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:nawiriapp/core/themes/app_theme.dart';
 import 'package:nawiriapp/screens/main/customer_control/customer_creation.dart';
-import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart'; 
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/summary_pdf.dart';
+import 'package:nawiriapp/screens/main/customer_control/onboarding/helpers/widget_helpers.dart';
+import 'package:path_provider/path_provider.dart'; 
 
 import 'data.dart';
 ///Caution!!! Touched By Claude
@@ -44,11 +48,41 @@ class StepSummaryScreen extends StatefulWidget {
 
 class _StepSummaryScreenState extends State<StepSummaryScreen> {
   late Map<String, dynamic> _values;
-
+  bool _exporting = false;
   @override
   void initState() {
     super.initState();
     _values = _collect();
+  }
+
+  Future<void> _exportPdf() async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    try {
+      final bytes = await StepSummaryPdf.build(
+        values: _values,
+        labelOf: (k) => widget.fieldLabels[k] ?? _prettify(k),
+        format: _format,
+        hiddenKeys: widget.hiddenKeys,
+      );
+      final dir = await getDownloadsDirectory(); //getTemporaryDirectory();
+      print("Downloads Directory: ${dir}");
+      final file = File('${dir?.path}/application-summary.pdf');
+      await file.writeAsBytes(bytes, flush: true);
+      /*
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'application/pdf')],
+        subject: 'Application summary',
+      ))*/;
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not create the PDF. Please try again.')),
+      );
+      debugPrint('[SUMMARY_PDF] $e');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
   }
 
   Map<String, dynamic> _collect() {
@@ -99,7 +133,11 @@ class _StepSummaryScreenState extends State<StepSummaryScreen> {
                 padding: const EdgeInsets.all(16),
                 child: FilledButton(
                    style: FilledButton.styleFrom(backgroundColor: AppColors.navy),
-                  onPressed: () => widget.onSubmit!(_values),
+                  onPressed: (){_exportPdf().then((onValue){
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Exporting PDF Success')),
+                      );
+                  });}, //=> widget.onSubmit!(_values),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
                     child: Text('Confirm & submit'),

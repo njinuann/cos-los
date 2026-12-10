@@ -4,7 +4,8 @@ import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:image_picker/image_picker.dart'; // XFile
 import 'package:syncfusion_flutter_pdf/pdf.dart';
-
+///TOUCHED BY CLAUDE
+///NOT MY HAND
 /// Builds a PDF (Syncfusion) from the summary's collected values.
 ///
 /// `values` is the same map the summary screen shows:
@@ -28,17 +29,30 @@ class StepSummaryPdf {
   }) async {
     // Preload images first. Syncfusion supports JPEG and PNG only.
     final images = <String, Map<String, PdfBitmap>>{};
+    
     for (final e in values.entries) {
+      print("KEYS: ${e.key}");
       final v = e.value;
-      if (v is Map && v.isNotEmpty && v.values.every((x) => x is XFile)) {
+      print("MAGIK_MAP: ${v}");
+      if (v is Map && v.isNotEmpty){//v.values.every((x) => x is Uint8List)) {
         final loaded = <String, PdfBitmap>{};
         for (final f in v.entries) {
-          try {
+
+          if(((f.key.toString()=="photo"||f.key.toString()=="signature")||(f.key.toString()=="identificationFront"||f.key.toString()=="identificationBack"))){
+            print("YOUR KEYS "+f.key.toString());
+            
+            try {
+
             loaded[f.key.toString()] =
-                PdfBitmap(await (f.value as XFile).readAsBytes());
-          } catch (_) {
-            // Unsupported format (e.g. WebP) or file gone: skip this image.
+                PdfBitmap(await (f.value as Uint8List)/*.readAsBytes()*/);
+                images[e.key] = loaded;
+            } 
+            catch (_) {
+              // Unsupported format (e.g. WebP) or file gone: skip this image.
+            }
           }
+          
+          
         }
         images[e.key] = loaded;
       }
@@ -162,10 +176,12 @@ class StepSummaryPdf {
     }
 
     void imageGrid(Map<String, PdfBitmap> imgs) {
+      print("ALL IMAGES: ${imgs}");
       const box = 150.0, gap = 12.0, labelH = 18.0;
       var x = _margin;
       ensure(box + labelH);
       for (final e in imgs.entries) {
+        print("[TRACKING_IMAGE_KEY] ${e.key}");
         if (x + box > _margin + contentW + 0.1) {
           x = _margin;
           y += box + labelH + gap;
@@ -205,7 +221,7 @@ class StepSummaryPdf {
       final name = e.key;
       final value = e.value;
       sectionHeader(name);
-
+      print("TRACKING_KEY: ${name}");
       if (images.containsKey(name)) {
         final imgs = images[name]!;
         imgs.isEmpty ? note('No images added') : imageGrid(imgs);
@@ -218,11 +234,22 @@ class StepSummaryPdf {
           note('None added');
         } else {
           for (var i = 0; i < value.length; i++) {
+            print("TRACKING_KEY: ${name}");
             if (value[i] is Map) {
-              entry(name, Map<String, dynamic>.from(value[i] as Map),
-                  tag: value.length > 1 ? '#${i + 1}' : null);
+              Map<String, dynamic> innerVals = Map<String, dynamic>.from(value[i] as Map);
+              
+              /*if (images.containsKey(name/*value[i]*/)) {
+                final imgs = images[name]!;
+                print("TRACKING_KEY_IMG: ${imgs.entries}");
+                imgs.isEmpty ? note('No images added') : imageGrid(imgs);
+              }
+              else{*/
+                entry(name, Map<String, dynamic>.from(value[i] as Map),
+                    tag: value.length > 1 ? '#${i + 1}' : null);
+              //}
             }
           }
+          
         }
       } else {
         note(format(name, '', value));
