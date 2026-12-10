@@ -36,6 +36,7 @@ class StepSummaryPdf {
       print("MAGIK_MAP: ${v}");
       if (v is Map && v.isNotEmpty){//v.values.every((x) => x is Uint8List)) {
         final loaded = <String, PdfBitmap>{};
+        String? imgKey;
         for (final f in v.entries) {
 
           if(((f.key.toString()=="photo"||f.key.toString()=="signature")||(f.key.toString()=="identificationFront"||f.key.toString()=="identificationBack"))){
@@ -45,7 +46,8 @@ class StepSummaryPdf {
 
             loaded[f.key.toString()] =
                 PdfBitmap(await (f.value as Uint8List)/*.readAsBytes()*/);
-                images[e.key] = loaded;
+                imgKey = e.key;
+                //images[e.key] = loaded;
             } 
             catch (_) {
               // Unsupported format (e.g. WebP) or file gone: skip this image.
@@ -54,7 +56,10 @@ class StepSummaryPdf {
           
           
         }
-        images[e.key] = loaded;
+        if(imgKey!=null){
+          images[e.key] = loaded;
+        }
+        
       }
     }
 
@@ -163,6 +168,7 @@ class StepSummaryPdf {
       }
       var any = false;
       for (final e in map.entries) {
+        print("ABSORBED KEYS: ${e.key}->${e.value}");
         if (hiddenKeys.contains(e.key)) continue;
         any = true;
         row(step, e.key, e.value);
@@ -222,31 +228,29 @@ class StepSummaryPdf {
       final value = e.value;
       sectionHeader(name);
       print("TRACKING_KEY: ${name}");
+      print("TRACKING_VALUES: ${value}");
+      print("IMAGES_TRACK: ${images.keys}");
       if (images.containsKey(name)) {
         final imgs = images[name]!;
         imgs.isEmpty ? note('No images added') : imageGrid(imgs);
       } else if (value == null) {
         note('Not available');
       } else if (value is Map) {
+        print("INNER_TRACKING_VALUES: ${value}");
         entry(name, Map<String, dynamic>.from(value));
       } else if (value is List) {
         if (value.isEmpty) {
           note('None added');
-        } else {
+        } 
+        else {
           for (var i = 0; i < value.length; i++) {
-            print("TRACKING_KEY: ${name}");
+            //print("TRACKING_KEY: ${name}");
+            print("TRACKING_VALUES: ${value}");
             if (value[i] is Map) {
-              Map<String, dynamic> innerVals = Map<String, dynamic>.from(value[i] as Map);
-              
-              /*if (images.containsKey(name/*value[i]*/)) {
-                final imgs = images[name]!;
-                print("TRACKING_KEY_IMG: ${imgs.entries}");
-                imgs.isEmpty ? note('No images added') : imageGrid(imgs);
-              }
-              else{*/
-                entry(name, Map<String, dynamic>.from(value[i] as Map),
+              //Map<String, dynamic> innerVals = Map<String, dynamic>.from(value[i] as Map);
+            
+              entry(name, Map<String, dynamic>.from(value[i] as Map),
                     tag: value.length > 1 ? '#${i + 1}' : null);
-              //}
             }
           }
           
