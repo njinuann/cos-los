@@ -216,14 +216,20 @@ class _HomePageState extends State<HomePage> {
                       title: "Customer Services",
                       accent: AppTheme.primaryColor,
                       items: [
-                        //if (hasPermission('CREATE_LOAN'))
-                        _ServiceItem(
-                          icon: Icons.calculate_outlined,
-                          title: "Create Customer",
-                          onTap: () => Navigator.of(context)
-                          .pushNamedAndRemoveUntil("/customer", (route) => false),
-                        ),
-                         
+                        if (hasPermission('CREATE_CUSTOMER'))
+                          _ServiceItem(
+                            icon: Icons.calculate_outlined,
+                            title: "Create Customer",
+                            onTap: () => Navigator.of(context)
+                            .pushNamedAndRemoveUntil("/customer", (route) => false),
+                          ),
+                        if (hasPermission('VIEW_CUSTOMER'))
+                          _ServiceItem(
+                            icon: Icons.view_comfortable_outlined,
+                            title: "View Customer",
+                            onTap: () => Navigator.of(context)
+                            .pushNamedAndRemoveUntil("/customer", (route) => false),
+                          ),
                       ],
                     ),
               
